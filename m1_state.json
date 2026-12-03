@@ -6,8 +6,8 @@
     "BV": 0.0,
     "BU": 7799.19
   },
-  "last_date": "2026-12-01",
-  "price": 59696.32,
+  "last_date": "2026-12-02",
+  "price": 58934.83,
   "regime": "TREND",
   "data_source": "Binance data.binance.vision + live klines top-up + CoinGecko pre-2017",
   "signal": "FLAT",
@@ -23,28 +23,28 @@
   "next_action": {
     "engine": "X",
     "levels": {
-      "sma20": 62267.76,
-      "sma50": 72936.83,
-      "boll_up": 68928.32,
-      "boll_dn": 55607.21,
-      "rsi": 29.5,
-      "macd": -3830.2,
-      "macd_signal": -4208.3
+      "sma20": 61641.5,
+      "sma50": 72493.75,
+      "boll_up": 66862.74,
+      "boll_dn": 56420.26,
+      "rsi": 32.4,
+      "macd": -3711.7,
+      "macd_signal": -4109.0
     },
     "long_trigger": null,
     "short_trigger": null,
     "regime": "TREND",
     "bias": "DOWN",
-    "pivot_sma50": 72936.83,
-    "ref_target": 58951.51,
+    "pivot_sma50": 72493.75,
+    "ref_target": 58934.83,
     "ref_type": "support / recent low",
-    "long_condition": "price reclaims SMA50 ($72,937) with MACD turning positive",
-    "short_condition": "RSI recovers above 35 (now 30) while price stays below SMA50 ($72,937)"
+    "long_condition": "price reclaims SMA50 ($72,494) with MACD turning positive",
+    "short_condition": "RSI recovers above 35 (now 32) while price stays below SMA50 ($72,494)"
   },
   "tg": {
-    "date": "2026-12-01",
-    "signal": "<b>BTC Daily Signal \u2014 2026-12-01</b>\nClose: <b>$59,696</b>\nMarket: TREND (type: Trend) | Engine: X\nAction: <b>\u26aa FLAT \u2014 no position</b>\n<i>data: Binance data.binance.vision + live klines top-up + CoinGecko pre-2017</i>",
-    "next": "<b>\ud83c\udfaf BTC Next-Action Watch \u2014 2026-12-01</b>\nCurrently <b>FLAT</b> \u00b7 price $59,696 \u00b7 regime TREND\nPotential: <b>DOWN \u2b07\ufe0f</b>\nPivot: SMA50 $72,937 (long above / short below)\nTarget: $58,952 (support / recent low)\n<i>Trend rides a 7% trailing stop \u2014 no fixed take-profit.</i>\n\n\u2b06\ufe0f To go <b>LONG</b>: price reclaims SMA50 ($72,937) with MACD turning positive\n\u2b07\ufe0f To go <b>SHORT</b>: RSI recovers above 35 (now 30) while price stays below SMA50 ($72,937)\n\nLevels \u2014 SMA20 $62,268 \u00b7 SMA50 $72,937 \u00b7 Boll $55,607-$68,928 \u00b7 RSI 29.5 \u00b7 MACD -3830\n<i>Entries are regime-gated \u2014 these are levels/conditions, not guaranteed fills.</i>",
-    "report": "<b>\ud83d\udcc8 BTC Strategy Report \u2014 2026-12-01</b>\nPosition: <b>FLAT</b> \u00b7 TREND \u00b7 engine X\n\n<b>Returns (unleveraged / strategy 5x\u00b72x)</b>\nToday: +0.0% / +0.0%\nWeek: +0.0% / +0.0%\nMonth: +24.9% / +29.8%\nHalf-year: +48.2% / +71.4%\nYear: +77.6% / +92.5%\n\n<b>Risk-adjusted (unleveraged curve)</b>\nMonth: Sharpe 7.60 \u00b7 Calmar 274.03\nHalf-year: Sharpe 2.33 \u00b7 Calmar 11.73\nYear: Sharpe 1.65 \u00b7 Calmar 7.61\nAll-time: Sharpe 1.44 \u00b7 Calmar 2.89\n\n<b>Recent vs long-run</b>\nWin rate 90d: 60% vs all-time 48% (+12 pts)\nTrades 90d: 5\n\nStrategy account (from $500, since 2013-04-28): <b>$624,336,020</b>\n<i>Binance data starts Aug-2017; the 12yr backtest ($533.4M \u2014 restated 2026-09-19: hold-through-neutral + 7% trailing stop) also counts 2014-2017. Leveraged ratios assume the stop holds intraday \u2014 optimistic.</i>"
+    "date": "2026-12-02",
+    "signal": "<b>BTC Daily Signal \u2014 2026-12-02</b>\nClose: <b>$58,935</b>\nMarket: TREND (type: Trend) | Engine: X\nAction: <b>\u26aa FLAT \u2014 no position</b>\n<i>data: Binance data.binance.vision + live klines top-up + CoinGecko pre-2017</i>",
+    "next": "<b>\ud83c\udfaf BTC Next-Action Watch \u2014 2026-12-02</b>\nCurrently <b>FLAT</b> \u00b7 price $58,935 \u00b7 regime TREND\nPotential: <b>DOWN \u2b07\ufe0f</b>\nPivot: SMA50 $72,494 (long above / short below)\nTarget: $58,935 (support / recent low)\n<i>Trend rides a 7% trailing stop \u2014 no fixed take-profit.</i>\n\n\u2b06\ufe0f To go <b>LONG</b>: price reclaims SMA50 ($72,494) with MACD turning positive\n\u2b07\ufe0f To go <b>SHORT</b>: RSI recovers above 35 (now 32) while price stays below SMA50 ($72,494)\n\nLevels \u2014 SMA20 $61,642 \u00b7 SMA50 $72,494 \u00b7 Boll $56,420-$66,863 \u00b7 RSI 32.4 \u00b7 MACD -3712\n<i>Entries are regime-gated \u2014 these are levels/conditions, not guaranteed fills.</i>",
+    "report": "<b>\ud83d\udcc8 BTC Strategy Report \u2014 2026-12-02</b>\nPosition: <b>FLAT</b> \u00b7 TREND \u00b7 engine X\n\n<b>Returns (unleveraged / strategy 5x\u00b72x)</b>\nToday: +0.0% / +0.0%\nWeek: +0.0% / +0.0%\nMonth: +22.5% / +26.8%\nHalf-year: +48.2% / +71.4%\nYear: +77.6% / +92.5%\n\n<b>Risk-adjusted (unleveraged curve)</b>\nMonth: Sharpe 6.98 \u00b7 Calmar 213.08\nHalf-year: Sharpe 2.33 \u00b7 Calmar 11.73\nYear: Sharpe 1.65 \u00b7 Calmar 7.61\nAll-time: Sharpe 1.44 \u00b7 Calmar 2.89\n\n<b>Recent vs long-run</b>\nWin rate 90d: 60% vs all-time 48% (+12 pts)\nTrades 90d: 5\n\nStrategy account (from $500, since 2013-04-28): <b>$624,336,020</b>\n<i>Binance data starts Aug-2017; the 12yr backtest ($533.4M \u2014 restated 2026-09-19: hold-through-neutral + 7% trailing stop) also counts 2014-2017. Leveraged ratios assume the stop holds intraday \u2014 optimistic.</i>"
   }
 }
