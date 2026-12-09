@@ -149,7 +149,22 @@
   .notes:empty{display:none}
   .notes div + div{margin-top:4px}
   .rtable{margin-top:10px}
-  .ddh{font-size:11px; color:var(--mut); margin:12px 2px 4px}
+  .ddh{font-size:11px; color:var(--mut); margin:12px 2px 4px; min-height:2.6em; line-height:1.35}
+  .ddh b{color:var(--ink); font-weight:600}
+  .ddh .dv{white-space:nowrap; margin-right:8px}
+  .lkbtn{font:inherit; font-size:11.5px; font-weight:600; color:var(--mut); background:none; border:1px solid var(--line);
+    border-radius:99px; padding:4px 10px; min-height:32px; cursor:pointer; white-space:nowrap; touch-action:manipulation}
+  .lkbtn.on{color:var(--ink); border-color:var(--blu); background:rgba(77,163,255,.16)}
+  .focusbar{display:flex; align-items:center; gap:6px; margin:0 0 10px; padding:6px; border:1px solid var(--blu);
+    border-radius:12px; background:rgba(77,163,255,.08); font-size:12.5px}
+  .focusbar .ft{flex:1; min-width:0; line-height:1.35}
+  .focusbar .sub{font-size:11px}
+  .fbb{font:inherit; font-size:15px; font-weight:700; color:var(--ink); background:none; border:1px solid var(--line);
+    border-radius:10px; min-width:40px; min-height:40px; cursor:pointer; touch-action:manipulation}
+  .fbb:disabled{opacity:.3; cursor:default}
+  .mkleg{font-size:11px; color:var(--mut); margin:6px 2px 0}
+  tr.tap{cursor:pointer} tr.tap:active td{background:rgba(77,163,255,.12)}
+  .tapv{cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px}
   .chartbox.dd svg{height:120px}
   .tscroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
   #yby{font-size:11.5px}
@@ -159,6 +174,13 @@
   #risk1 td.dd2{line-height:1.25; font-size:11.5px}
   #yby td.part{color:var(--mut)}
   details.more{margin-top:4px; font-size:11px; color:var(--mut); line-height:1.5}
+  details.card.fold > summary{list-style:none; cursor:pointer; display:block; touch-action:manipulation}
+  details.card.fold > summary::-webkit-details-marker{display:none}
+  details.card.fold > summary h2{margin-bottom:0; display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px}
+  details.card.fold > summary h2::after{content:"▸ show"; margin-left:auto; font-size:10.5px; color:var(--blu);
+    letter-spacing:.03em; text-transform:none; font-weight:600}
+  details.card.fold[open] > summary h2{margin-bottom:10px}
+  details.card.fold[open] > summary h2::after{content:"▾ hide"}
   details.more summary{cursor:pointer; color:var(--blu); padding:8px 0}
 
   table{width:100%; border-collapse:collapse; font-size:12.5px}
@@ -206,6 +228,25 @@
     <div id="v4live"><div class="err">loading…</div></div>
   </div>
 
+  <div class="card">
+    <h2>Real account vs models</h2>
+    <div class="pgrid row" id="pg2" role="group" aria-label="Period"></div>
+    <div class="prange"><span class="pt" id="pr2"></span><button type="button" class="lkbtn" id="lk2"></button><span id="realDisp" style="display:flex; gap:6px"></span></div>
+    <div class="dpanel" id="dp2" hidden>
+      <label>From<input type="date" id="df2"></label>
+      <label>To<input type="date" id="dt2"></label>
+    </div>
+    <div class="ro" id="ro2"></div>
+    <div class="chartbox">
+      <svg id="chart2" role="img" aria-label="Actual account equity versus the V4 10B model, the V4 Safe and M1 vs M5 shadow models, the Max B simulation and BTC hold over the chosen period, linear scale"></svg>
+    </div>
+    <div class="hint" id="hint2" hidden>Touch the chart and slide sideways to read any date</div>
+    <div class="notes" id="notes2"></div>
+    <div class="caveat" id="rec2" hidden></div>
+    <div class="caveat" id="chart2Note">loading…</div>
+    <details class="more"><summary>More about this chart</summary><div id="chart2More"></div></details>
+  </div>
+
   <div class="sigs">
     <div class="sig">
       <div class="who"><b>V4 Safe</b> · 3.8× cap<span class="tag" id="v4stag">SHADOW</span></div>
@@ -221,20 +262,20 @@
     </div>
   </div>
 
-  <div class="card" id="v4sposcard">
-    <h2>V4 Safe (shadow) — model position<span class="tag" id="v4sptag">SHADOW</span></h2>
+  <details class="card fold" id="v4sposcard">
+    <summary><h2>V4 Safe (shadow) — model position<span class="tag" id="v4sptag">SHADOW</span></h2></summary>
     <div id="v4spos"><div class="err">loading…</div></div>
-  </div>
+  </details>
 
-  <div class="card" id="m1poscard" style="display:none">
-    <h2>M1 vs M5 (shadow) — model position</h2>
+  <details class="card fold" id="m1poscard" style="display:none">
+    <summary><h2>M1 vs M5 (shadow) — model position</h2></summary>
     <div id="m1pos"></div>
-  </div>
+  </details>
 
-  <div class="card" id="mbposcard" style="display:none">
-    <h2>Max B — open position</h2>
+  <details class="card fold" id="mbposcard" style="display:none">
+    <summary><h2>Max B — open position</h2></summary>
     <div id="mbpos"></div>
-  </div>
+  </details>
 
   <div class="card">
     <h2>Backtest — what a start amount became<span class="tag">NOT REAL MONEY</span></h2>
@@ -248,7 +289,8 @@
     </div>
     <div class="help" id="amtHelp">Blank = the models' standard $500. Type your own amount to see it in your dollars.</div>
     <div class="pgrid" id="pg1" role="group" aria-label="Period"></div>
-    <div class="prange"><span class="pt" id="pr1"></span></div>
+    <div class="prange"><span class="pt" id="pr1"></span><button type="button" class="lkbtn" id="lk1"></button></div>
+    <div class="focusbar" id="fb1" hidden></div>
     <div class="dpanel" id="dp1" hidden>
       <label>From<input type="date" id="df1"></label>
       <label>To<input type="date" id="dt1"></label>
@@ -259,6 +301,7 @@
       <svg id="chart" role="img" aria-label="Backtest: a start amount in V4 10B, V4 Safe, M1 vs M5, Max B and BTC hold over the chosen period, log scale"></svg>
     </div>
     <div class="hint" id="hint1" hidden>Touch the chart and slide sideways to read any date</div>
+    <div class="mkleg" id="mk1" hidden></div>
     <div class="filters" id="modeRow" style="margin:10px 0 0"></div>
     <table id="risk1" class="rtable"></table>
     <div class="ddh" id="ddh1"></div>
@@ -268,24 +311,6 @@
     <details class="more"><summary>More about this chart</summary><div id="chartMore"></div></details>
   </div>
 
-  <div class="card">
-    <h2>Real account vs models</h2>
-    <div class="pgrid row" id="pg2" role="group" aria-label="Period"></div>
-    <div class="prange"><span class="pt" id="pr2"></span><span id="realDisp" style="display:flex; gap:6px"></span></div>
-    <div class="dpanel" id="dp2" hidden>
-      <label>From<input type="date" id="df2"></label>
-      <label>To<input type="date" id="dt2"></label>
-    </div>
-    <div class="ro" id="ro2"></div>
-    <div class="chartbox">
-      <svg id="chart2" role="img" aria-label="Actual account equity versus the V4 10B model, the M1 vs M5 shadow model, the Max B simulation and BTC hold over the chosen period, linear scale"></svg>
-    </div>
-    <div class="hint" id="hint2" hidden>Touch the chart and slide sideways to read any date</div>
-    <div class="notes" id="notes2"></div>
-    <div class="caveat" id="rec2" hidden></div>
-    <div class="caveat" id="chart2Note">loading…</div>
-    <details class="more"><summary>More about this chart</summary><div id="chart2More"></div></details>
-  </div>
 
   <div class="card">
     <h2>Head to head</h2>
@@ -299,19 +324,19 @@
     <div class="caveat" id="ybyNote"></div>
   </div>
 
-  <div class="card">
-    <h2>Max B — slippage scenarios</h2>
+  <details class="card fold">
+    <summary><h2>Max B — slippage scenarios</h2></summary>
     <table id="scen"></table>
     <div class="caveat" id="scenNote"></div>
-  </div>
+  </details>
 
-  <div class="card">
-    <h2>M1 vs M5 — cost scenarios (corrected)</h2>
+  <details class="card fold">
+    <summary><h2>M1 vs M5 — cost scenarios (corrected)</h2></summary>
     <table id="scenM1"></table>
     <div class="caveat">Causal daily replay with live-like costs, $500 from the 18 Aug 2017 close to 7 Dec 2026, 167 trades
       (Dec 2026 restatement). It replaces the old $533M / $489M figures, which started on 2014 CoinGecko prices and let
       entries see the next day's data.</div>
-  </div>
+  </details>
 
   <div class="card" id="realtradescard">
     <h2>Real account trades — actual fills &amp; fees</h2>
@@ -806,18 +831,24 @@ function renderV4(){
     btns.appendChild(a);
   }
   box.appendChild(btns);
+  const one = document.createElement("div"); one.className = "caveat";
+  one.textContent = "Backtest $500 → $10.49B (harsh costs: $324M) — judged likely overfitted; expect far less. Pause = no new entries; an open trade keeps its stops.";
+  box.appendChild(one);
+  const fold = document.createElement("details"); fold.className = "more";
+  const fs = document.createElement("summary"); fs.textContent = "How Pause works · full backtest caveats"; fold.appendChild(fs);
+  box.appendChild(fold);
   const h = document.createElement("div"); h.className = "help";
   h.textContent = "Opens @Btctree_bot in Telegram — tap START (or send /pause, /resume); only your own chat is obeyed. " +
     "Pause = no new entries or adds; an open trade keeps its exchange stop and still exits by the model's rules. " +
     "The bot replies at once; this page catches up within the hour.";
-  box.appendChild(h);
+  fold.appendChild(h);
   const c = document.createElement("div"); c.className = "caveat";
   c.textContent = "Backtest headline: $500 (20 Oct 2013) → $10.49B (to 7 Dec 2026; live since). With funding/interest carry set to " +
     "zero: $8.89B — carry was net income in this backtest, which live borrowing may not repeat. With harsh costs " +
     "(10–20 bp slippage a side, +100 bp on stop exits, zero carry): $324M. Leverage is included in all three. The Dec 2026 audit " +
     "judged this profile likely overfitted and riskier than V4 Safe (≈12.7% from liquidation at full size, vs 19%) — " +
     "expect far less than any backtest.";
-  box.appendChild(c);
+  fold.appendChild(c);
 }
 /* the model's two stops (engine compute_active_stops): the HARD stop exits the moment price touches
    it (the exchange stop on the live account); the 4-HOUR stop is checked only at each 4-hour open
@@ -835,6 +866,8 @@ function renderV4SafePos(){
   if (!p){ tag.textContent = "SHADOW · OFFLINE"; tag.className = "tag";
     box.innerHTML = '<div class="err">⚠ V4 feed unreachable — no model state right now. The page retries on refresh.</div>'; return; }
   tag.textContent = "SHADOW" + (fr.ok ? "" : " · STALE"); tag.className = "tag" + (fr.ok ? "" : " hit");
+  /* folded while flat; opens by itself when the model enters a trade (a manual open/close is kept until the next change) */
+  { const c = $id("v4sposcard"), want = !!p.pos; if (c.dataset.auto !== String(want)){ c.open = want; c.dataset.auto = String(want); } }
   const chip = document.createElement("span"); chip.className = "chipdir " + p.side; chip.textContent = p.side; box.appendChild(chip);
   const kv = document.createElement("div"); kv.style.marginTop = "10px"; box.appendChild(kv);
   if (!fr.ok) kvRow(kv, "Model data", "⚠ " + fr.why + " — figures below may be out of date", "var(--amb)");
@@ -1368,7 +1401,9 @@ function initPeriod(ch, n){
   for (const [id] of ch.presets){
     const b = document.createElement("button");
     b.type = "button"; b.className = "pb"; b.dataset.p = id; b.textContent = PLAB[id];
-    b.onclick = () => { ch.P = { preset: id, from: null, to: null }; panel.hidden = true; ch.pin = null; ch.redraw(); };
+    b.onclick = () => { ch.P = { preset: id, from: null, to: null }; panel.hidden = true; ch.pin = null; ch.linkNote = null;
+      if (ch === CH1) clearFocus(false);
+      ch.redraw(); linkPeriod(ch); };
     grid.appendChild(b);
   }
   const db = document.createElement("button");
@@ -1403,7 +1438,9 @@ function initPeriod(ch, n){
     if (f > t){ if (!final) return; if (k === 0) t = hi; else f = t; }
     const P = { preset: null, from: f, to: t === hi ? null : t };
     if (ch.P.from === P.from && ch.P.to === P.to) return;
-    ch.P = P; ch.pin = null; ch.redraw();
+    ch.P = P; ch.pin = null; ch.linkNote = null;
+    if (ch === CH1) clearFocus(false);
+    ch.redraw(); linkPeriod(ch);
   };
   let dT = null;
   const onCh = k => () => { clearTimeout(dT); dT = setTimeout(() => commit(k, false), 700); };
@@ -1567,7 +1604,8 @@ function draw(){
   const flush = () => { for (const tx of N){ const d = document.createElement("div"); d.textContent = "⚠ " + tx; notes.appendChild(d); } };
   const blank = msg => { ch.svg.textContent = ""; ch.geo = null; ch.snapT = []; ch.cross = []; ch.pin = null;
     ch.roRows.textContent = ""; ch.roT.textContent = ""; ch.roB.hidden = true; ch.paint = () => {};
-    more.textContent = ""; note.textContent = msg; $id("dd1").textContent = ""; $id("ddh1").textContent = ""; flush(); };
+    more.textContent = ""; note.textContent = msg; $id("dd1").textContent = ""; $id("ddh1").textContent = ""; DDS = null;
+    $id("mk1").hidden = true; renderFocusBar(); flush(); };
   const want = mode === "ALL" ? ["V4", "V4S", "M1", "MB", "BTC"] : [mode, "BTC"];
   const series = fullSeries().filter(s => want.includes(s.id));
   for (const id of want) if (!series.some(s => s.id === id))
@@ -1623,6 +1661,7 @@ function draw(){
   drawFrame(ch, { x0, x1, yLo, yHi, log: true, lines, ticks: axisTicks(yLo, yHi, ch.H < 240 ? 4 : 5),
                   yLab: fmtAxUSD, xTicks, xLab: (t, n, i) => dl(i === 0 ? t : t - 1, n),
                   start: { v: k, label: "start " + fmtAmt(k) } });
+  drawTradeMarks(ch, lines, x0, x1, spanD); renderFocusBar();
   ch.snapT = lines.reduce((a, b) => a.full.length >= b.full.length ? a : b).full.map(p => p.t);
   resnap(ch, wasLast, x0, x1);
   ch.hov = null;
@@ -1640,8 +1679,9 @@ function draw(){
     else if (at <= x0) roHead(ch, "Period start · ", dLab(at) + " close", "");
     else roHead(ch, "On ", dLab(at), "");
     paintCross(ch, at, vals, at == null ? "" : at <= x0 ? "start" : dLab(at));
+    mirrorCross(ch, at);
   };
-  ch.paint();
+  quietPaint(ch);
 
   /* risk beside every result: the worst dip, and a per-year rate only where it means something */
   const stair = m1Old() && lines.some(l => l.id === "M1") && (x0 < STAIR_END || !S.m1live);
@@ -1659,7 +1699,10 @@ function draw(){
   { const my = t => { const d = new Date(t - 1); return MON[d.getUTCMonth()] + " ’" + String(d.getUTCFullYear()).slice(2); };
     const rd = risk.insertRow(); rd.insertCell().textContent = "Dip dates";
     for (const l of lines){ const c = rd.insertCell(); c.className = "mono dd2";
-      if (l.mdd > 0 && l.ddA != null) c.append(my(l.ddA) + " →", document.createElement("br"), my(l.ddB)); else c.textContent = "—"; }
+      if (l.mdd > 0 && l.ddA != null){ c.append(my(l.ddA) + " →", document.createElement("br"), my(l.ddB));
+        if (l.ddB - l.ddA < spanD * DAY * 0.9){ c.classList.add("tapv"); c.title = "Show this dip on the chart";
+          c.onclick = () => focusWin(l.ddA - DAY, l.ddB + Math.max(3 * DAY, (l.ddB - l.ddA) * 0.08), l.key + " — worst dip: its high → its low"); } }
+      else c.textContent = "—"; }
     const ru = risk.insertRow(); ru.insertCell().textContent = "Longest below high";
     for (const l of lines){ const c = ru.insertCell(), d = l.uw / DAY; c.className = "mono";
       c.textContent = d < 1 ? "—" : (d >= 60 ? Math.round(d / 30.44) + " mo" : Math.round(d) + " d") + (l.uwB == null ? "+" : ""); } }
@@ -1721,6 +1764,184 @@ function draw(){
     "Avg per year (= CAGR) is shown for periods of 2 years or more.";
 }
 
+/* ── LINKED CHARTS (owner 2026-12-09: "functions to see a specific period of trades and scale move in
+   sync for all charts"). One switch (🔗, remembered on this device, on by default) links chart 1, its
+   drawdown chart and chart 2:
+     - a period picked on either chart is applied to the other — the same preset where both offer it,
+       else the same dates, clamped to that chart's own data (chart 2 starts 20 Sep 2026; a period
+       wholly before that leaves chart 2 alone and says so);
+     - a date pointed at on one chart is pointed at on the others (nearest point of each).
+   The drawdown chart always shares chart 1's period and pointed date. ── */
+let LINK = (() => { try { return localStorage.getItem("btcLink") !== "0"; } catch (e) { return true; } })();
+let MIRROR = false, DDS = null;
+function syncLinkBtns(){
+  for (const id of ["lk1", "lk2"]){ const b = $id(id); if (!b) continue;
+    b.classList.toggle("on", LINK); b.setAttribute("aria-pressed", String(LINK));
+    b.textContent = LINK ? "🔗 Linked" : "🔗 Link";
+    b.title = LINK ? "Both charts share one period and one pointed date — tap to unlink" : "Tap to give both charts one period and one pointed date"; }
+}
+function initLink(){
+  for (const id of ["lk1", "lk2"]){ const b = $id(id); if (!b) continue;
+    b.onclick = () => { LINK = !LINK; try { localStorage.setItem("btcLink", LINK ? "1" : "0"); } catch (e) {}
+      syncLinkBtns(); if (LINK) linkPeriod(id === "lk1" ? CH1 : CH2); else { CH2.linkNote = null; drawReal(); } }; }
+  syncLinkBtns();
+}
+function linkPeriod(src){
+  const dst = src === CH1 ? CH2 : CH1;
+  if (!LINK || !src.win) return;
+  dst.linkNote = null;
+  const P = src.P;
+  if (P.preset && dst.presets.some(q => q[0] === P.preset)) dst.P = { preset: P.preset, from: null, to: null };
+  else if (P.preset && src === CH1) dst.P = { preset: "ALL", from: null, to: null };   // 2–10 yr: longer than chart 2's whole record
+  else {
+    const from = P.preset ? iso(src.win.a) : (P.from || iso(src.win.a)), to = P.preset ? null : P.to;
+    const end = to ? ms(to) + DAY : Infinity;
+    if (dst === CH2 && end <= REAL_START_TS)
+      dst.linkNote = "The linked period (" + fmtDay(ms(from)) + " → " + fmtDay(end - DAY) + ") is before the real account began " +
+        "(20 Sep 2026), so this chart keeps its own period.";
+    else dst.P = { preset: null, from, to };
+  }
+  if (dst === CH1) clearFocus(false);
+  dst.pin = null; dst.hov = null;
+  try { dst.redraw(); } catch (e) { console.error(e); }
+}
+/* a redraw repaints its chart without moving the other charts' pointer */
+function quietPaint(ch){ const m = MIRROR; MIRROR = true; try { ch.paint(); } finally { MIRROR = m; } }
+function mirrorCross(src, at){
+  if (MIRROR) return;
+  if (src === CH1) ddCross(at);
+  if (!LINK) return;
+  const dst = src === CH1 ? CH2 : CH1;
+  if (!dst.geo || !dst.snapT || !dst.snapT.length || !dst.win) return;
+  let t = null;
+  if (at != null && at >= dst.win.a && at <= dst.win.b + DAY) t = dst.snapT[nearestIdx(dst.snapT, at)];
+  MIRROR = true;
+  try {
+    if (src.pin != null){ dst.pin = t; dst.hov = null; }
+    else { dst.hov = t; if (at == null) dst.pin = null; }
+    dst.paint();
+    if (dst === CH1) ddCross(dst.pin != null ? dst.pin : dst.hov);
+  } catch (e) { console.error(e); } finally { MIRROR = false; }
+}
+/* the drawdown chart's own hairline + each line's drawdown on the pointed date, in its header */
+function ddCross(at){
+  if (!DDS) return;
+  for (const e of DDS.cross) e.remove();
+  DDS.cross = [];
+  const hd = $id("ddh1");
+  if (at == null || at < DDS.x0 || at > DDS.x1 + DAY){ hd.textContent = DDS.head; return; }
+  const add = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]);
+    e.setAttribute("pointer-events", "none"); DDS.svg.appendChild(e); DDS.cross.push(e); return e; };
+  const X = DDS.X(Math.min(at, DDS.x1));
+  add("line", { x1: X, x2: X, y1: DDS.T, y2: DDS.H - DDS.B, stroke: COL.mut, "stroke-width": 1 });
+  hd.textContent = "";
+  const b = document.createElement("b"); b.textContent = "Below its high on " + fmtDay(at - 1) + ": "; hd.appendChild(b);
+  for (const s of DDS.ser){
+    const v = stepAt(s.pts, at, 3 * DAY);
+    if (v == null) continue;
+    add("circle", { cx: X, cy: DDS.Y(v), r: 3.5, fill: s.col, stroke: COL.card, "stroke-width": 1.5 });
+    const sp = document.createElement("span"); sp.className = "dv";
+    const dot = document.createElement("span"); dot.textContent = "● "; dot.style.color = s.col;
+    sp.append(dot, s.key + " " + (v > -0.0005 ? "0% (at a high)" : "−" + (-v * 100).toFixed(v > -0.1 ? 1 : 0) + "%"));
+    hd.appendChild(sp);
+  }
+}
+
+/* ── V4 trades on chart 1: ▲ long / ▼ short entry and ● winning / ✕ losing exit, on the V4 line (the
+   focused model's, else V4 10B — V4 Safe when only it is shown), for periods up to ~6 months or
+   while a trade is in focus. The focused trade also gets a shaded band from entry to exit. ── */
+let FOCUS = null, FOCUS_BACK = null;     // FOCUS = { k, i } one V4 trade, or { a, b, label } a period
+function drawTradeMarks(ch, lines, x0, x1, spanD){
+  const g = ch.geo, leg = $id("mk1");
+  leg.hidden = true; ch.marks = 0;
+  if (!g) return;
+  const k = FOCUS && FOCUS.k ? FOCUS.k : mode === "V4S" ? V4_SAFE : V4_TEN;
+  const l = lines.find(q => q.id === (k === V4_SAFE ? "V4S" : "V4")), d = l && v4AllTrades(k);
+  if (!d) return;
+  const add = (n, a) => { const e = document.createElementNS(NS, n); for (const q in a) e.setAttribute(q, a[q]);
+    e.setAttribute("pointer-events", "none"); ch.svg.appendChild(e); return e; };
+  const on = (t) => linAt(l.full, t);
+  if (FOCUS && FOCUS.k){
+    const tr = d.all[FOCUS.i];
+    if (tr){ const a = Math.max(x0, parseUTC(tr.entry_ts)), b = Math.min(x1, parseUTC(tr.exit_bar));
+      if (b > a) add("rect", { x: g.xOf(a), y: g.M.t, width: Math.max(2, g.xOf(b) - g.xOf(a)), height: g.H - g.M.t - g.M.b,
+        fill: l.col, opacity: 0.14 }); }
+  }
+  if (!(spanD <= 200 || (FOCUS && FOCUS.k))) return;       // ~6 months: more would crowd a phone-width chart
+  let n = 0;
+  d.all.forEach((tr, i) => {
+    const te = parseUTC(tr.entry_ts), tx = parseUTC(tr.exit_bar);
+    if (!(tx >= x0 && te <= x1)) return;
+    const r = FOCUS && FOCUS.k === k && FOCUS.i === i ? 6.5 : 4.5;
+    if (te >= x0){ const X = g.xOf(te), Y = g.yOf(on(te)), up = tr.dir > 0;
+      add("path", { d: up ? "M" + X + " " + (Y - r) + "L" + (X + r) + " " + (Y + r * .8) + "L" + (X - r) + " " + (Y + r * .8) + "Z"
+                         : "M" + X + " " + (Y + r) + "L" + (X + r) + " " + (Y - r * .8) + "L" + (X - r) + " " + (Y - r * .8) + "Z",
+        fill: COL.ink, stroke: l.col, "stroke-width": 1.5 }); n++; }
+    if (tx <= x1){ const X = g.xOf(tx), Y = g.yOf(on(tx)), q = r * .7;
+      if (tr.ret > 0) add("circle", { cx: X, cy: Y, r: q, fill: COL.grn, stroke: COL.card, "stroke-width": 1.2 });
+      else add("path", { d: "M" + (X - q) + " " + (Y - q) + "L" + (X + q) + " " + (Y + q) + "M" + (X + q) + " " + (Y - q) + "L" + (X - q) + " " + (Y + q),
+        stroke: COL.red, "stroke-width": 2.2, "stroke-linecap": "round" });
+      n++; }
+  });
+  ch.marks = n;
+  if (n){ leg.hidden = false;
+    leg.textContent = "▲ long entry · ▼ short entry · ● winning exit · ✕ losing exit — " + (k === V4_SAFE ? "V4 Safe" : "V4 10B") +
+      " trades (1-hour bars), placed on its daily line" + (FOCUS && FOCUS.k ? "; the shaded band is the trade in focus." : "."); }
+}
+const fmtDTY = t => fmtDay(t) + " " + new Date(t).toISOString().slice(11, 16);
+function renderFocusBar(){
+  const fb = $id("fb1"); fb.textContent = "";
+  if (!FOCUS){ fb.hidden = true; return; }
+  const btn = (lab, aria, fn, dis) => { const b = document.createElement("button"); b.type = "button"; b.className = "fbb";
+    b.textContent = lab; b.setAttribute("aria-label", aria); b.disabled = !!dis; b.onclick = fn; return b; };
+  const txt = document.createElement("div"); txt.className = "ft";
+  const t1 = document.createElement("b"), t2 = document.createElement("div"); t2.className = "sub";
+  if (FOCUS.k){
+    const d = v4AllTrades(FOCUS.k), tr = d && d.all[FOCUS.i];
+    if (!tr){ FOCUS = null; fb.hidden = true; return; }
+    t1.textContent = (tr.dir > 0 ? "▲ LONG" : "▼ SHORT") + " " + pctS(tr.ret, 1);
+    t1.className = tr.ret > 0 ? "pos" : "neg";
+    t2.textContent = (FOCUS.k === V4_SAFE ? "V4 Safe" : "V4 10B") + " trade " + (FOCUS.i + 1) + " of " + d.all.length + " · " +
+      fmtDTY(parseUTC(tr.entry_ts)) + " → " + fmtDTY(parseUTC(tr.exit_bar)) + " UTC · " + reasonTxt(tr.reason);
+    txt.append(t1, t2);
+    fb.append(btn("◀", "Previous trade", () => focusTrade(FOCUS.k, FOCUS.i - 1), FOCUS.i === 0), txt,
+              btn("▶", "Next trade", () => focusTrade(FOCUS.k, FOCUS.i + 1), FOCUS.i === d.all.length - 1),
+              btn("✕", "Back to the period you had before", () => clearFocus(true)));
+  } else {
+    t1.textContent = FOCUS.label; t2.textContent = "Every chart shows this period. ✕ goes back to the period you had before.";
+    txt.append(t1, t2); fb.append(txt, btn("✕", "Back to the period you had before", () => clearFocus(true)));
+  }
+  fb.hidden = false;
+}
+function setChart1Win(a, b){
+  CH1.P = { preset: null, from: iso(a), to: b >= Date.now() - DAY ? null : iso(b) };
+  CH1.pin = null; CH1.hov = null; CH1.linkNote = null; $id("dp1").hidden = true;
+  if (curTab !== "overview" && goTab) goTab("overview");
+  draw(); linkPeriod(CH1);
+  const c = $id("chart").closest(".card"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function focusTrade(k, i){
+  const d = v4AllTrades(k); if (!d || !d.all[i]) return;
+  const tr = d.all[i], a = parseUTC(tr.entry_ts), b = parseUTC(tr.exit_bar), pad = Math.max(7 * DAY, (b - a) * 0.5);
+  if (!FOCUS) FOCUS_BACK = { P: { ...CH1.P }, mode };
+  FOCUS = { k, i };
+  const id = k === V4_SAFE ? "V4S" : "V4";
+  if (mode !== "ALL" && mode !== id) mode = id;
+  setChart1Win(a - pad, b + pad);
+}
+function focusWin(a, b, label){
+  if (!FOCUS) FOCUS_BACK = { P: { ...CH1.P }, mode };
+  FOCUS = { a, b, label };
+  setChart1Win(a, b);
+}
+function clearFocus(redraw){
+  if (!FOCUS) return;
+  const bk = FOCUS_BACK; FOCUS = null; FOCUS_BACK = null;
+  if (!redraw) return;
+  if (bk){ CH1.P = bk.P; mode = bk.mode; } else CH1.P = { preset: "ALL", from: null, to: null };
+  CH1.pin = null; draw(); linkPeriod(CH1);
+}
+
 /* ── drawdown ("underwater") chart under chart 1: each line's fall below its own previous high,
    same period, lines and colours as the chart above; static (the readout above covers dates) ── */
 function drawDD(lines, x0, x1, xTicks, dl){
@@ -1728,7 +1949,7 @@ function drawDD(lines, x0, x1, xTicks, dl){
   svg.textContent = "";
   const W = Math.max(280, Math.round(svg.parentNode.clientWidth || 320)), H = 120, L = 40, Rr = 8, T = 6, B = 18;
   svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", W); svg.setAttribute("height", H);
-  const ser = lines.map(l => { let pk = 0; return { col: l.col, pts: l.full.map(p => { if (p.v > pk) pk = p.v; return { t: p.t, v: p.v / pk - 1 }; }) }; });
+  const ser = lines.map(l => { let pk = 0; return { col: l.col, key: l.key, pts: l.full.map(p => { if (p.v > pk) pk = p.v; return { t: p.t, v: p.v / pk - 1 }; }) }; });
   const lo = Math.min(-0.1, ...ser.flatMap(s => s.pts.map(p => p.v)));
   const step = lo < -0.6 ? 0.25 : lo < -0.3 ? 0.2 : lo < -0.15 ? 0.1 : 0.05, yLo = Math.floor(lo / step) * step;
   const X = t => L + (t - x0) / Math.max(x1 - x0, 1) * (W - L - Rr), Y = v => T + (v / yLo) * (H - T - B);
@@ -1746,7 +1967,10 @@ function drawDD(lines, x0, x1, xTicks, dl){
     el("path", { d: pts.map((p, i) => (i ? "L" : "M") + X(p.t).toFixed(1) + "," + Y(p.v).toFixed(1)).join(""),
       fill: "none", stroke: s.col, "stroke-width": 1.4, "stroke-linejoin": "round", opacity: 0.9 });
   }
-  hd.textContent = "Drawdown — how far each line was below its own previous high (same period and colours as above)";
+  const head = "Drawdown — how far each line was below its own previous high (same period and colours as above)";
+  hd.textContent = head;
+  DDS = { svg, X, Y, T, H, B, x0, x1, ser, head, cross: [] };
+  ddCross(CH1.pin != null ? CH1.pin : null);
 }
 
 /* ── year by year: each model's calendar-year return from its own daily record (full history,
@@ -1772,7 +1996,9 @@ function renderYby(){
     key.className = "lk"; key.style.borderTopColor = c.s.col; key.style.marginRight = "4px"; key.style.verticalAlign = "middle";
     th.append(key, document.createTextNode(c.s.key.replace("M1 vs M5", "M1").replace("BTC hold", "BTC"))); hr.appendChild(th); }
   for (const y of years){
-    const r = t.insertRow(); r.insertCell().textContent = y === nowY ? y + " YTD" : String(y);
+    const r = t.insertRow(); r.insertCell().textContent = (y === nowY ? y + " YTD" : String(y)) + " ›";
+    r.className = "tap"; r.title = "Show " + y + " on the charts";
+    r.onclick = () => focusWin(Date.UTC(y, 0, 1), Date.UTC(y, 11, 31), y + (y === nowY ? " so far" : " — the whole calendar year"));
     for (const c of cols){
       const td = r.insertCell(), v = c.out.get(y);
       if (!v){ td.textContent = ""; continue; }
@@ -1786,7 +2012,7 @@ function renderYby(){
   note.textContent = "Calendar-year returns of each model's backtest record (leverage and each model's own costs included), " +
     "from the same daily curves as the chart. * = part year: the record's first year starts on its first day (" +
     cols.map(c => c.s.key + " " + fmtDay(c.s.pts[0].t - 1)).join(", ") + "); the current year runs to the latest value. " +
-    "YTD = this year to date. Losing years counts whole calendar years only. Not a forecast — the Dec 2026 audit judged V4 10B likely overfitted." +
+    "YTD = this year to date. Tap a year (›) to show it on the charts. Losing years counts whole calendar years only. Not a forecast — the Dec 2026 audit judged V4 10B likely overfitted." +
     (m1Old() ? " M1 vs M5 is left out until its restated curve publishes." : "");
 }
 
@@ -1813,6 +2039,7 @@ function drawReal(){
   const wasLast = pinOnLast(ch);
   fitSvg(ch); syncHint(); syncRealMode();
   notes2.textContent = "";
+  if (ch.linkNote){ const d = document.createElement("div"); d.textContent = "🔗 " + ch.linkNote; notes2.appendChild(d); }
   const blank = msg => { ch.svg.textContent = ""; ch.geo = null; ch.snapT = []; ch.cross = []; ch.pin = null;
     ch.roRows.textContent = ""; ch.roT.textContent = ""; ch.roB.hidden = true; ch.paint = () => {};
     rec.hidden = true; more2.textContent = ""; note2.textContent = msg; };
@@ -1936,17 +2163,16 @@ function drawReal(){
   /* V4 10B (the live model) paper equity from the SAME money: base = its daily close at the
      real-account start; daily closes after it, then the service's hourly marks for the last 14 days.
      Paper, never projected with the live price. */
-  let v4Raw = null;
-  { const q = v4Series(V4_TEN), hp = v4Prof(V4_TEN);
-    if (q){
-      let base = null; const pts = [];
-      for (const p of q.daily){ const t = p.t + DAY; if (t <= REAL_START_TS){ base = p.v; continue; } pts.push({ t, v: p.v }); }
-      const hrs = hp && Array.isArray(hp.hourly_14d) ? hp.hourly_14d.map(h => ({ t: parseUTC(h[0]) + 36e5, v: +h[1] }))
-        .filter(h => isFinite(h.t) && h.v > 0 && h.t <= Date.now()) : [];
-      const h0 = hrs.length ? hrs[0].t : Infinity;
-      const merged = [...pts.filter(p => p.t < h0), ...hrs];
-      if (base != null) v4Raw = [{ t: anchorT, v: base }, ...merged.filter(p => p.t > anchorT)];
-    } }
+  const v4RealRaw = k => { const q = v4Series(k), hp = v4Prof(k);
+    if (!q) return null;
+    let base = null; const pts = [];
+    for (const p of q.daily){ const t = p.t + DAY; if (t <= REAL_START_TS){ base = p.v; continue; } pts.push({ t, v: p.v }); }
+    const hrs = hp && Array.isArray(hp.hourly_14d) ? hp.hourly_14d.map(h => ({ t: parseUTC(h[0]) + 36e5, v: +h[1] }))
+      .filter(h => isFinite(h.t) && h.v > 0 && h.t <= Date.now()) : [];
+    const h0 = hrs.length ? hrs[0].t : Infinity;
+    const merged = [...pts.filter(p => p.t < h0), ...hrs];
+    return base != null ? [{ t: anchorT, v: base }, ...merged.filter(p => p.t > anchorT)] : null; };
+  const v4Raw = v4RealRaw(V4_TEN), v4sRaw = v4RealRaw(V4_SAFE);      // V4 Safe (shadow) the same way
   /* M1 vs M5 (shadow since 8 Dec 2026): its daily equity from the same money, base = its close at the
      real-account start. Only the restated curve — never the pre-restatement one. Paper, daily closes. */
   let m1Raw = null;
@@ -1958,7 +2184,7 @@ function drawReal(){
   if (m1Old() && S.m1){ const d = document.createElement("div");
     d.textContent = "⚠ The M1 vs M5 shadow line appears once its restated curve publishes (next BTC-Signal run, ~00:11 UTC) — the old curve is not shown here.";
     notes2.appendChild(d); }
-  const whatIfs = [["V4", "V4 10B model", COL.v4, v4Raw], ["M1", "M1 shadow", COL.m1, m1Raw], ["SIM", "Max B sim", COL.mb, simRaw], ["BTC", "BTC hold", COL.btc, btcRaw]];
+  const whatIfs = [["V4", "V4 10B model", COL.v4, v4Raw], ["V4S", "V4 Safe shadow", COL.v4s, v4sRaw], ["M1", "M1 shadow", COL.m1, m1Raw], ["SIM", "Max B sim", COL.mb, simRaw], ["BTC", "BTC hold", COL.btc, btcRaw]];
   for (const [id, key, col, raw] of whatIfs){
     const f = raw && fundLine(raw, anchorT, anchor);
     if (f && f.pts.length > 1) view.push({ id, key, col, w: 1.5, raw, pts: f.pts, rp: f.rp });
@@ -2039,8 +2265,9 @@ function drawReal(){
     else { const rl = lines.find(l => l.id === "REAL");            // the snapshot's OWN time, not the chart's right edge
       roHead(ch, "Latest snapshot · ", fmtDT(rl ? rl.pts[rl.pts.length - 1].t : x1), S.pxLive ? "" : " (no live price right now)"); }
     paintCross(ch, at, vals, at == null ? "" : fmtDT(at));
+    mirrorCross(ch, at);
   };
-  ch.paint();
+  quietPaint(ch);
 
   /* the whole-record figures stay visible whenever a shorter period is on screen */
   rec.hidden = !cut;
@@ -2051,7 +2278,7 @@ function drawReal(){
   note2.textContent = "Blue = your ACTUAL Binance account (hourly, after all real costs) — it traded M1 vs M5 until 8 Dec " +
     "2026 and follows V4 10B from that model's next NEW trade once the server is armed (" +
     (S.v4sw ? (S.v4sw.mode === "LIVE" ? "armed now" : "dry-run now: nothing is traded") : "link status unknown") + "). " +
-    "Purple (V4 10B), pink (M1 shadow), amber and gray are " +
+    "Purple (V4 10B), teal (V4 Safe shadow), pink (M1 shadow), amber and gray are " +
     "what-if lines started from the same money " +
     (rebased ? "at the start of this period ($" + anchor.toFixed(2) + " on " + dM(anchorT) + ") — switching period restarts them, so their dollars change; the blue line never does."
              : "on " + fmtDay(anchorT0) + " ($" + anchor0.toFixed(2) + ").");
@@ -2076,7 +2303,8 @@ function drawReal(){
     "its lowest, highest and last reading), net of ALL real costs — trading fees, " +
     "margin borrow interest, funding. The account traded M1 vs M5 from 20 Sep to 8 Dec 2026 and follows V4 10B from " +
     "that model's next NEW trade; before then the purple line is a what-if. Purple = V4 10B's paper equity (daily " +
-    "closes, then its hourly marks; never projected with the live price). Pink = M1 vs M5's restated model equity (shadow; " +
+    "closes, then its hourly marks; never projected with the live price). Teal = V4 Safe's paper equity, built the same way (shadow: " +
+    "signals only, never traded). Pink = M1 vs M5's restated model equity (shadow; " +
     "daily closes, live-like costs; never projected). Amber = the Max B @50bp backtest simulation (paper, not real fills)" +
     (view.some(sr => sr.id === "SIM") ? "; Max B is now " + (mbExp ? Math.abs(mbExp).toFixed(2) + "× " + (mbExp > 0 ? "long" : "short") : "flat") : "") +
     ". Gray = the same money held in spot BTC — no margin, no strategy. " +
@@ -2092,7 +2320,7 @@ function drawReal(){
 /* ── build the static chart controls once, then let data arrive ── */
 CH1.redraw = draw; CH2.redraw = drawReal;
 initReadout(CH1, 1); initReadout(CH2, 2);
-initPeriod(CH1, 1); initPeriod(CH2, 2);
+initPeriod(CH1, 1); initPeriod(CH2, 2); initLink();
 initModes(); initRealMode(); syncHint();
 bindPointer(CH1); bindPointer(CH2);
 /* the real-account period on the backtest chart: same start moment as chart 2, follows the latest data */
@@ -2274,24 +2502,28 @@ function renderV4Stats(){
   const shown = cols.filter(c => c.st);
   const hr = t.insertRow(); hr.appendChild(document.createElement("th"));
   for (const c of shown){ const th = document.createElement("th"); th.textContent = c.lab; hr.appendChild(th); }
-  const row = (lab, fn, cls) => { const r = t.insertRow(); r.insertCell().textContent = lab;
-    for (const c of shown){ const td = r.insertCell(); td.className = "mono " + (cls ? cls(c.st) : ""); td.textContent = fn(c.st); } };
+  const row = (lab, fn, cls, act) => { const r = t.insertRow(); r.insertCell().textContent = lab;
+    for (const c of shown){ const td = r.insertCell(); td.className = "mono " + (cls ? cls(c.st) : ""); td.textContent = fn(c.st);
+      const go = act && act(c); if (go){ td.classList.add("tapv"); td.title = "Show it on the chart"; td.onclick = go; } } };
+  const runWin = (c, r, what) => () => focusWin(parseUTC(r.a.entry_ts) - 3 * DAY, parseUTC(r.b.exit_bar) + 3 * DAY,
+    c.lab.replace(/ \(.*\)/, "") + " — " + r.n + " " + what + " trades in a row");
   row("Closed trades", s => s.n.toLocaleString("en-US"));
   row("Winners", s => (s.wr * 100).toFixed(1) + "%");
   row("Avg winner", s => pctS(s.aw, 1), () => "pos");
   row("Avg loser", s => pctS(s.al, 1), () => "neg");
-  row("Biggest win", s => pctS(s.big.ret, 0) + " · " + my(s.big.exit_bar), () => "pos");
-  row("Biggest loss", s => pctS(s.worst.ret, 1) + " · " + my(s.worst.exit_bar), () => "neg");
+  row("Biggest win", s => pctS(s.big.ret, 0) + " · " + my(s.big.exit_bar), () => "pos", c => () => focusTrade(c.k, c.d.all.indexOf(c.st.big)));
+  row("Biggest loss", s => pctS(s.worst.ret, 1) + " · " + my(s.worst.exit_bar), () => "neg", c => () => focusTrade(c.k, c.d.all.indexOf(c.st.worst)));
   const span = r => my(r.a.exit_bar) === my(r.b.exit_bar) ? my(r.a.exit_bar) : my(r.a.exit_bar) + "–" + my(r.b.exit_bar);
-  row("Longest losing run", s => s.ls.n + " in a row · " + span(s.ls));
-  row("Longest winning run", s => s.ws.n + " in a row · " + span(s.ws));
+  row("Longest losing run", s => s.ls.n + " in a row · " + span(s.ls), null, c => runWin(c, c.st.ls, "losing"));
+  row("Longest winning run", s => s.ws.n + " in a row · " + span(s.ws), null, c => runWin(c, c.st.ws, "winning"));
   row("Last 3 years", s => s.y3 + " trades · " + (s.y3wr == null ? "—" : (s.y3wr * 100).toFixed(0) + "% won"));
   const gaps = shown.filter(c => c.st.gap > 0);
   note.textContent = "Every closed trade of each model's record: the frozen backtest from Oct 2013 (" +
     (S.v4t.built_utc ? "trade list built " + S.v4t.built_utc.slice(0, 10) + " by replaying the same engine" : "replayed with the same engine") +
     "), then the live service's paper trades after it. A trade's % is the change in the model's WHOLE account over the trade — leverage, " +
     "fees, slippage and carry included as in its backtest. Fewer than half the trades win: the record comes from a few very large " +
-    "winners, so long losing runs are normal for this model — expect them live too. Backtest, not a forecast." +
+    "winners, so long losing runs are normal for this model — expect them live too. Underlined figures open on the chart (Overview), with every " +
+    "trade marked; ◀ ▶ there steps through the trades one by one. Backtest, not a forecast." +
     (gaps.length ? " ⚠ " + gaps.map(c => c.lab + ": " + c.st.gap + " closed trade(s) not in the list yet").join("; ") +
       " (they closed between the list's build and the service's last 15) — figures cover the rest." : "");
 }
@@ -2337,12 +2569,15 @@ function renderTrades(){
       dirCell(r, p.pos > 0); cell(r, ot.entry_ts, +p.entry_px);
       txt(r, "open", "sub"); txt(r, "—", "mono"); txt(r, "open · " + reasonTxt(p.regime));
     }
+    const allT = v4AllTrades(V4_TEN);
     for (const tr of [...p.recent_trades].reverse().slice(0, 12)){
-      const r = t.insertRow();
+      const r = t.insertRow(), ix = allT ? allT.all.findIndex(x => x.entry_ts === tr.entry_ts && String(x.exit_bar) === String(tr.exit_bar)) : -1;
+      if (ix >= 0){ r.className = "tap"; r.title = "Show this trade on the chart"; r.onclick = () => focusTrade(V4_TEN, ix); }
       dirCell(r, tr.direction > 0); cell(r, tr.entry_ts, +tr.entry_price); cell(r, tr.exit_ts, +tr.exit_price);
       retCell(r, +tr.ret_pct); txt(r, reasonTxt(tr.reason));
     }
-    note.textContent = "V4 10B model trades — paper, newest first (the last 15 the service publishes). Equity = the change " +
+    note.textContent = "V4 10B model trades — paper, newest first (the last 15 the service publishes). Tap a trade to see it on the " +
+      "chart (Overview). Equity = the change " +
       "in the model's whole account over the trade, with leverage, fees, slippage and carry as in its backtest. Entry = the " +
       "first entry price; adds and trims at other prices also count, so a trade can lose even when it exits beyond that entry. Times are UTC " +
       "1-hour bars. Real fills are in the real-account table above.";
@@ -2563,7 +2798,7 @@ function renderRealTrades(){
 /* ── tabs: Overview / Trades — pure CSS class on <body>, so re-running loadAll() can
    never poison card visibility (the old capture-and-restore blanked the page when the
    refresh button was pressed from the Trades tab) and the current tab survives refresh ── */
-let curTab = "overview";
+let curTab = "overview", goTab = null;
 function initTabs(){
   const bar = document.getElementById("tabbar");
   const apply = tb => {
@@ -2576,6 +2811,7 @@ function initTabs(){
     if (was !== tb && tb === "overview") for (const fn of [draw, drawReal]){ try { fn(); } catch (e) { console.error(e); } }
   };
   for (const b of bar.querySelectorAll(".chip")) b.onclick = () => apply(b.dataset.tab);
+  goTab = apply;
   apply(curTab);
 }
 </script>
