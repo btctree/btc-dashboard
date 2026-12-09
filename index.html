@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>M1vsM5 × Max B — BTC Model Comparison</title>
+<title>V4 10B live · BTC Model Comparison</title>
 <style>
   :root{
     --bg:#0b0e14; --card:#161b26; --line:#242c3a; --ink:#e8edf4; --mut:#8b98a9;
@@ -42,6 +42,14 @@
 
   /* signal tiles */
   .sigs{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px}
+  .sigs .sig:last-child:nth-child(odd){grid-column:1 / -1}
+  .v4btns{display:flex; gap:8px; margin:12px 0 4px}
+  .v4btn{flex:1; text-align:center; text-decoration:none; font-weight:700; font-size:13px; border-radius:10px;
+         padding:10px 8px; border:1.5px solid var(--line); color:var(--ink)}
+  .v4btn.pause{border-color:var(--amb); color:var(--amb)}
+  .v4btn.resume{border-color:var(--grn); color:var(--grn)}
+  .v4btn.cur{opacity:.45}
+  .v4btn:focus-visible{outline:2px solid var(--blu); outline-offset:2px}
   .sig{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px}
   .sig .who{font-size:10px; letter-spacing:.1em; color:var(--mut); text-transform:uppercase; margin-bottom:8px}
   .sig .who b{color:var(--ink)}
@@ -174,7 +182,7 @@
 <div class="wrap">
 
   <header>
-    <div class="brand">M1vsM5<span class="x">×</span>MAX B<small>BTC MODEL COMPARISON</small></div>
+    <div class="brand">BTC<span class="x">·</span>MODELS<small>V4 10B LIVE MODEL · OTHERS SHADOW</small></div>
     <button id="refreshBtn" class="chip" aria-label="Refresh data" title="Refresh data">&#10227;</button>
     <div class="pricechip"><div class="p mono" id="livepx">—</div><div class="s" id="pxsub">BTC/USDT</div></div>
   </header>
@@ -184,19 +192,28 @@
     <button class="chip" data-tab="trades">Trades</button>
   </div>
 
+  <div class="card" id="v4card">
+    <h2>V4 Flagship 10B — live model<span class="tag" id="v4tag">…</span></h2>
+    <div id="v4live"><div class="err">loading…</div></div>
+  </div>
+
   <div class="sigs">
     <div class="sig">
-      <div class="who"><b>M1 vs M5</b> · 7% trail<span class="tag" id="m1tag">STATIC</span></div>
+      <div class="who"><b>V4 Safe</b> · 3.8× cap<span class="tag" id="v4stag">SHADOW</span></div>
+      <div id="v4ssig"><div class="err">loading…</div></div>
+    </div>
+    <div class="sig">
+      <div class="who"><b>M1 vs M5</b> · 7% trail<span class="tag" id="m1tag">SHADOW</span></div>
       <div id="m1sig"><div class="err">loading…</div></div>
     </div>
     <div class="sig">
-      <div class="who"><b>Max B</b> · ensemble<span class="tag live" id="mbtag">LIVE</span></div>
+      <div class="who"><b>Max B</b> · ensemble<span class="tag" id="mbtag">SHADOW</span></div>
       <div id="mbsig"><div class="err">loading…</div></div>
     </div>
   </div>
 
   <div class="card" id="m1poscard" style="display:none">
-    <h2>M1 vs M5 — open position</h2>
+    <h2>M1 vs M5 (shadow) — model position</h2>
     <div id="m1pos"></div>
   </div>
 
@@ -236,7 +253,7 @@
   </div>
 
   <div class="card">
-    <h2>Real account vs Max B sim</h2>
+    <h2>Real account vs models</h2>
     <div class="pgrid row" id="pg2" role="group" aria-label="Period"></div>
     <div class="prange"><span class="pt" id="pr2"></span><span id="realDisp" style="display:flex; gap:6px"></span></div>
     <div class="dpanel" id="dp2" hidden>
@@ -245,7 +262,7 @@
     </div>
     <div class="ro" id="ro2"></div>
     <div class="chartbox">
-      <svg id="chart2" role="img" aria-label="Actual account equity versus the Max B simulation and BTC hold over the chosen period, linear scale"></svg>
+      <svg id="chart2" role="img" aria-label="Actual account equity versus the V4 10B model, the Max B simulation and BTC hold over the chosen period, linear scale"></svg>
     </div>
     <div class="hint" id="hint2" hidden>Touch the chart and slide sideways to read any date</div>
     <div class="notes" id="notes2"></div>
@@ -257,11 +274,7 @@
   <div class="card">
     <h2>Head to head</h2>
     <table id="h2h"></table>
-    <div class="caveat">Different cost models: M1 vs M5 uses real fees + funding with 1-min-validated intraday stops
-      (curve frozen at its last regeneration). Max B headline uses 50 bp slippage per side. Directly comparable
-      only as order-of-magnitude — see scenarios below. *M1 ratio stats are from the $533M backtest anchor
-      (2026-09-19 restatement); the Final cell is live and has grown since. M1's worst dip (and the Calmar
-      built on it) counts closed trades only before mid-Sep 2026 — falls inside open trades were deeper.</div>
+    <div class="caveat" id="h2hNote"></div>
   </div>
 
   <div class="card">
@@ -271,11 +284,11 @@
   </div>
 
   <div class="card">
-    <h2>M1 vs M5 — slippage scenarios</h2>
+    <h2>M1 vs M5 — cost scenarios (corrected)</h2>
     <table id="scenM1"></table>
-    <div class="caveat">1-minute intraday A/B validated 2026-09-19 (hold-through-neutral rule; slippage
-      applied to every stop fill). Static results anchored to the published $533M backtest; the live
-      account's real slippage shows in the Trades tab as fills accumulate.</div>
+    <div class="caveat">Causal daily replay with live-like costs, $500 from the 18 Aug 2017 close to 7 Dec 2026, 167 trades
+      (Dec 2026 restatement). It replaces the old $533M / $489M figures, which started on 2014 CoinGecko prices and let
+      entries see the next day's data.</div>
   </div>
 
   <div class="card" id="realtradescard">
@@ -292,9 +305,9 @@
   </div>
 
   <footer>
-    M1 vs M5 data is published daily by the BTC-Signal engine (falls back to the static backtest
-    if the live feed is missing) · Max B is fetched live from
-    <a href="https://btctree.github.io/btc-power/">btc-power</a> · price from Binance.<br>
+    V4 10B (live) and V4 Safe (shadow) are published hourly by the V4 model service via
+    <a href="https://btctree.github.io/btc-power/">btc-power</a> · M1 vs M5 (shadow) daily by the BTC-Signal engine
+    (static file if that feed is missing) · Max B (shadow) live from btc-power · price from Binance.<br>
     Backtests, not guarantees. Nothing here is financial advice.
   </footer>
 </div>
@@ -310,7 +323,14 @@ const KLINE_RT_URL = (() => { const e = Date.now() - REAL_START_TS;
   return "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=" + iv +
          "&startTime=" + REAL_START_TS + "&limit=1000"; })();
 const PRICE_URL = "https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT";
-const COL = { m1: "#3b8de8", mb: "#bc7d1e", grn: "#2bd576", red: "#ff5d5d",
+/* V4 + account feeds live beside the tracker on btc-power Pages. ?fx=<name> reads local test
+   fixtures (./fixtures/<name>/) instead — a preview aid; in production the folder does not exist. */
+const FX = (() => { const f = new URLSearchParams(location.search).get("fx"); return f && /^[a-z_]+$/.test(f) ? "./fixtures/" + f + "/" : null; })();
+const PAGES = "https://btctree.github.io/btc-power/";
+const V4_BASE = FX || PAGES, RP_URL = (FX || PAGES) + "real_pnl.json";
+const V4_TEN = "v4_gainlock_billion", V4_SAFE = "v4_safe_35x";
+const V4_BOT = "https://t.me/Btctree_bot";
+const COL = { m1: "#3b8de8", mb: "#bc7d1e", v4: "#b084ff", v4s: "#35c2ad", grn: "#2bd576", red: "#ff5d5d",
               line: "#242c3a", mut: "#8b98a9", ink: "#e8edf4", card: "#161b26", btc: "#9aa7b8" };
 const DAY = 864e5;
 const ms = d => Date.parse(d + "T00:00:00Z");
@@ -430,9 +450,10 @@ const dayLabeler = spanD => (t, nx) => { const d = new Date(t);
 
 /* ── state ── */
 const S = { m1: null, m1acts: null, m1state: null, m1live: false, mb: null, rp: null, btc: null, btcRT: null, px: null,
+            v4: null, v4sw: null, v4h: {},
             btcReal: false, pxLive: false, mbStale: false };   // loaded data
 const BTC_REAL_FROM = "2017-08-17";   // first real candle in btc_price_hist.json; earlier rows are filler
-let mode = "BOTH", tradeSrc = "MB", realMode = "$";
+let mode = "ALL", tradeSrc = "V4", realMode = "$";
 
 /* ── boot: fetch everything, live-first with static fallback, degrade per-section.
    loadAll() is re-runnable: the refresh button and pull-to-refresh call it again. ── */
@@ -451,11 +472,20 @@ function loadAll(){
     J("./engine_actions_hist.json"),
     J(POWER_URL + "?t=" + Date.now()),
     J(PRICE_URL),
-    J("https://btctree.github.io/btc-power/real_pnl.json?t=" + Date.now()),
+    J(RP_URL + "?t=" + Date.now()),
     J("./btc_price_hist.json"),                       // 2014 -> 2026-06 daily closes (CoinGecko-era splice)
     J(KLINE_D_URL),                                   // Binance daily top-up (covers the last ~2.7y)
     J(KLINE_RT_URL),                                  // intraday since the real-account start
-  ]).then(([cl, al, sl, ch, ah, p, px, rp, bh, bk, bi]) => {
+    J(V4_BASE + "v4_live.json?t=" + Date.now()),      // V4 model state, hourly
+    J(V4_BASE + "v4_switch.json?t=" + Date.now()),    // the Binance link (executor)
+    ...[V4_TEN, V4_SAFE].map(k => S.v4h[k] ? Promise.resolve(S.v4h[k])        // history: once a day is plenty
+      : J(V4_BASE + "v4_hist_" + k + ".json?d=" + new Date().toISOString().slice(0, 10))),
+  ]).then(([cl, al, sl, ch, ah, p, px, rp, bh, bk, bi, v4l, v4s, v4a, v4b]) => {
+    /* a failed refresh keeps nothing stale silently: the cards say OFFLINE / unreachable */
+    S.v4 = v4l.status === "fulfilled" && v4l.value && v4l.value.profiles ? v4l.value : null;
+    S.v4sw = v4s.status === "fulfilled" && v4s.value && v4s.value.mode ? v4s.value : null;
+    for (const [k, r] of [[V4_TEN, v4a], [V4_SAFE, v4b]])
+      if (r.status === "fulfilled" && r.value && Array.isArray(r.value.daily)) S.v4h[k] = r.value;
     const curve = cl.status === "fulfilled" ? cl.value : (ch.status === "fulfilled" ? ch.value : null);
     S.m1live = cl.status === "fulfilled";
     if (curve && curve.length) S.m1 = curve.map(q => ({ t: ms(q.d), d: q.d, v: q.n }));
@@ -517,7 +547,7 @@ function loadAll(){
       }
     }
     /* one section's failure must never blank the rest (audit 2026-09-21) */
-    for (const fn of [renderSignals, renderM1Position, renderPosition, draw, drawReal,
+    for (const fn of [renderV4, renderV4Safe, renderSignals, renderM1Position, renderPosition, draw, drawReal,
                       renderH2H, renderScen, renderScenM1, tradeChips, renderTrades, renderRealTrades, initTabs]){
       try { fn(); } catch (e) { console.error(fn.name, e); }
     }
@@ -568,15 +598,15 @@ function renderSignals(){
          trader's own staleness refusal. */
       const ageSrc = S.m1state && S.m1state.last_date ? ms(S.m1state.last_date) : ms(endD);
       const age = Math.round((Date.now() - ageSrc) / DAY);
-      if (age <= 2){ m1tag.textContent = "LIVE"; m1tag.className = "tag live"; }
-      else { m1tag.textContent = "LAGGING " + age + "d"; m1tag.className = "tag"; }
-    } else { m1tag.textContent = "STATIC"; m1tag.className = "tag"; }
+      /* SHADOW since 2026-12 (owner): signals only, the account follows V4 10B */
+      if (age <= 2){ m1tag.textContent = "SHADOW"; m1tag.className = "tag"; }
+      else { m1tag.textContent = "SHADOW · LAGGING " + age + "d"; m1tag.className = "tag hit"; }
+    } else { m1tag.textContent = "SHADOW · STATIC FILE"; m1tag.className = "tag hit"; }
     /* the model's stop was crossed after its last daily update: it is out of this trade,
        whatever the published state still says (it records the exit at its next update).
        A late feed keeps its LAGGING warning — the hit is added, never replaces it. */
     const hit = !!(S.m1stop && S.m1stop.hit && dir === (S.m1stop.long ? "LONG" : "SHORT"));
-    if (hit){ const lag = /^LAGGING/.test(m1tag.textContent);
-      m1tag.textContent = lag ? m1tag.textContent + " · STOP HIT" : "STOP HIT"; m1tag.className = "tag hit"; }
+    if (hit){ m1tag.textContent += " · STOP HIT"; m1tag.className = "tag hit"; }
     const chip = document.createElement("span"); chip.className = "chipdir " + (hit ? "STOPPED" : dir);
     chip.textContent = hit ? "STOPPED" : dir; m1.appendChild(chip);
     const d1 = document.createElement("div"); d1.className = "d1";
@@ -592,8 +622,8 @@ function renderSignals(){
   const mb = document.getElementById("mbsig");
   mb.textContent = "";
   if (S.mb && S.mb.live){
-    document.getElementById("mbtag").textContent = S.mbStale ? "STALE" : "LIVE";
-    document.getElementById("mbtag").className = S.mbStale ? "tag" : "tag live";
+    document.getElementById("mbtag").textContent = S.mbStale ? "SHADOW · STALE" : "SHADOW";
+    document.getElementById("mbtag").className = S.mbStale ? "tag hit" : "tag";
     const L = S.mb.live;
     const chip = document.createElement("span");
     chip.className = "chipdir " + (L.direction === "LONG" ? "LONG" : L.direction === "SHORT" ? "SHORT" : "FLAT");
@@ -605,7 +635,7 @@ function renderSignals(){
       r.appendChild(document.createTextNode(k + " ")); r.appendChild(b); d1.appendChild(r); }
     mb.appendChild(d1);
   } else {
-    document.getElementById("mbtag").textContent = "OFFLINE";
+    document.getElementById("mbtag").textContent = "SHADOW · OFFLINE";
     document.getElementById("mbtag").className = "tag";
     mb.innerHTML = '<div class="err">⚠ btc-power feed unreachable — no live signal</div>';
   }
@@ -636,6 +666,142 @@ function renderPosition(){
   if (g.instruction){
     const c = document.createElement("div"); c.className = "caveat"; c.textContent = g.instruction; box.appendChild(c);
   }
+}
+
+/* ── V4 (owner 2026-12-08): V4 Flagship 10B is the LIVE model on Binance; V4 Safe, M1 vs M5 and
+   Max B are SHADOW (signals only, never traded). The VM's V4 service publishes v4_live.json hourly,
+   its executor v4_switch.json (the Binance link: on / paused / halted / dry-run), and the backtest
+   history v4_hist_<profile>.json once. ── */
+const v4Prof = k => S.v4 && S.v4.profiles ? S.v4.profiles[k] || null : null;
+const parseUTC = t => { const s = String(t || "").trim().replace(" ", "T"); return Date.parse(s + (s.length <= 16 ? ":00Z" : "Z")); };
+const hAgo = t => (Date.now() - t) / 36e5;
+function v4Fresh(){
+  /* the hourly model run lands at ~:01 for the bar that closed at :00 — over 2.5 h old = a missed run */
+  if (!S.v4) return { ok: false, why: "feed unreachable" };
+  /* the OLDEST of: the model's last bar, the price feed's last bar, the file itself */
+  const p = v4Prof(V4_TEN), d = S.v4.data || {};
+  const ages = [p && hAgo(parseUTC(p.last_bar) + 36e5), d.last_1h_bar && hAgo(parseUTC(d.last_1h_bar) + 36e5),
+                hAgo(parseUTC(S.v4.generated_utc))].filter(x => x != null);
+  const age = Math.max(...ages);
+  if (!isFinite(age)) return { ok: false, why: "no model bar" };
+  if (d.stale || age > 2.5) return { ok: false, age, why: "model data " + age.toFixed(1) + " h old" };
+  return { ok: true, age };
+}
+function v4Link(){
+  /* the executor's own switch file; never inferred from anything else */
+  const sw = S.v4sw;
+  if (!sw) return { tag: "LINK ?", cls: "hit", txt: "unknown — the switch status file is unreachable", amb: true };
+  const age = hAgo(parseUTC(sw.updated_utc)), old = !(age <= 1.5);
+  const asof = old ? " (status from " + fmtUTC(parseUTC(sw.updated_utc)) + (isFinite(age) ? ", " + age.toFixed(1) + " h old" : "") + ")" : "";
+  if (sw.halt) return { tag: "HALTED", cls: "hit", amb: true, sw, old,
+    txt: "HALTED — an emergency HALT file on the server blocks new entries; exits and the stop still run" + asof };
+  if (sw.mode !== "LIVE") return { tag: "DRY-RUN", cls: "", amb: true, sw, old,
+    txt: "DRY-RUN — not armed: the model is followed on paper, no real orders" + (sw.paused ? " · also paused" : "") + asof };
+  if (sw.paused) return { tag: "PAUSED", cls: "", amb: true, sw, old,
+    txt: "PAUSED by you — no new entries or adds; exits and the exchange stop keep running" + asof };
+  return { tag: "LIVE", cls: "live", amb: old, sw, old, txt: "ON — the account follows this model" + asof };
+}
+function kvRow(box, k, v, color){
+  const r = document.createElement("div"); r.className = "kv";
+  const kk = document.createElement("span"); kk.className = "k"; kk.textContent = k;
+  const vv = document.createElement("span"); vv.className = "v mono"; vv.textContent = v;
+  if (color) vv.style.color = color;
+  r.append(kk, vv); box.appendChild(r); return vv;
+}
+const sideOf = pos => pos > 0 ? "LONG" : pos < 0 ? "SHORT" : "FLAT";
+const reasonTxt = r => String(r || "").replace(/_/g, " ").toLowerCase();
+function v4LastTrade(p){
+  const t = p && Array.isArray(p.recent_trades) && p.recent_trades.length ? p.recent_trades[p.recent_trades.length - 1] : null;
+  if (!t) return null;
+  return sideOf(t.direction) + " " + fmtFull(t.entry_price) + " → " + fmtFull(t.exit_price) + " · " +
+    (t.ret_pct >= 0 ? "+" : "−") + Math.abs(t.ret_pct * 100).toFixed(1) + "% · " + reasonTxt(t.reason) + " · " + dayLabel(String(t.exit_ts).slice(0, 10));
+}
+function renderV4(){
+  const box = $id("v4live"), tag = $id("v4tag");
+  box.textContent = "";
+  const p = v4Prof(V4_TEN), fr = v4Fresh(), ln = v4Link();
+  if (!p){
+    tag.textContent = "OFFLINE"; tag.className = "tag hit";
+    box.innerHTML = '<div class="err">⚠ V4 feed unreachable — no model state. The account itself is unaffected: ' +
+      'the server keeps trading (or not) by its own switch.</div>';
+    return;
+  }
+  tag.textContent = ln.tag + (fr.ok ? "" : " · STALE");
+  tag.className = "tag" + (fr.ok && ln.cls ? " " + ln.cls : !fr.ok ? " hit" : "");
+  const chip = document.createElement("span"); chip.className = "chipdir " + p.side; chip.textContent = p.side;
+  box.appendChild(chip);
+  const kv = document.createElement("div"); kv.style.marginTop = "10px"; box.appendChild(kv);
+  if (!fr.ok) kvRow(kv, "Model data", "⚠ " + fr.why + " — figures below may be out of date", "var(--amb)");
+  kvRow(kv, "Binance link", ln.txt, ln.amb ? "var(--amb)" : "var(--grn)");
+  if (p.pos){
+    kvRow(kv, "Regime", reasonTxt(p.regime).toUpperCase());
+    kvRow(kv, "Model size", (+p.lev_now).toFixed(2) + "× equity" + (p.pyr_stage ? " · " + p.pyr_stage + " add" + (p.pyr_stage > 1 ? "s" : "") : ""));
+    const ot = p.open_trade || {};
+    kvRow(kv, "Model entry", fmtFull(+p.entry_px) + (ot.entry_ts ? " · " + ot.entry_ts + " UTC" : ""));
+    if (p.stops && +p.stops.hard > 0) kvRow(kv, "Stop (full exit)", fmtFull(+p.stops.hard));
+  } else {
+    const lt = v4LastTrade(p); if (lt) kvRow(kv, "Last trade", lt);
+  }
+  /* the REAL account, from the btc-power tracker — never assumed to match the model */
+  const rp = S.rp, sw = ln.sw;
+  if (!rp) kvRow(kv, "Your account (real)", "⚠ account tracker unreachable", "var(--amb)");
+  else {
+    const op = rp.open, inThis = !!(op && p.pos && (op.side === "LONG" ? 1 : -1) === p.pos);
+    if (op){
+      const px = S.pxLive ? S.px : +rp.price, q = +op.qty || 0;
+      const v = kvRow(kv, "Your account (real)", op.side + " " + q.toFixed(5) + " BTC" + (px > 0 ? " (~$" + Math.round(q * px).toLocaleString("en-US") + ")" : "") +
+        (inThis ? " · in this trade" : " — NOT this model trade"), inThis ? "" : "var(--amb)");
+      if (inThis && +op.first_entry_px > 0) kvRow(kv, "Your fill (real)", fmtFull(+op.first_entry_px) +
+        (+op.avg_entry > 0 && Math.abs(op.avg_entry - op.first_entry_px) >= 1 ? " · avg " + fmtFull(+op.avg_entry) : ""));
+      if (inThis && sw && +sw.stop_price > 0) kvRow(kv, "Exchange stop (real)", fmtFull(+sw.stop_price));
+    } else if (p.pos){
+      const why = !sw ? "flat" : sw.mode !== "LIVE" ? "flat — dry-run, nothing is traded"
+        : sw.halt ? "flat — halted; this trade is not joined"
+        : sw.paused ? "flat — paused; this trade is not joined (after Resume the account enters at the model's next NEW trade)"
+        : sw.latched_entry_bar_idx != null ? "flat — this trade began before the link (or while it was blocked), so it is " +
+            "not joined; the account enters at the model's next NEW entry"
+        : "flat — entry pending (the server acts within minutes of a new signal)";
+      kvRow(kv, "Your account (real)", why, "var(--amb)");
+    } else kvRow(kv, "Your account (real)", "flat, like the model");
+    const lr = m1LoanRow(!op); if (lr) kv.appendChild(lr);
+  }
+  kvRow(kv, "Model equity (paper)", fmtHyp(+p.equity_paper) + " from $500 (2013)");
+  kvRow(kv, "Model as of", p.last_bar + " UTC bar");
+  /* the switch: Telegram deep links to the live bot; the server obeys only the owner's chat */
+  const btns = document.createElement("div"); btns.className = "v4btns";
+  for (const [arg, lab, cls] of [["pause", "⏸ Pause link", "pause"], ["resume", "▶ Resume link", "resume"]]){
+    const a = document.createElement("a"); a.className = "v4btn " + cls; a.textContent = lab;
+    a.href = V4_BOT + "?start=" + arg; a.target = "_blank"; a.rel = "noopener";
+    if (sw && (arg === "pause" ? sw.paused : !sw.paused)) a.classList.add("cur");
+    btns.appendChild(a);
+  }
+  box.appendChild(btns);
+  const h = document.createElement("div"); h.className = "help";
+  h.textContent = "Opens @Btctree_bot in Telegram — tap START (or send /pause, /resume); only your own chat is obeyed. " +
+    "Pause = no new entries or adds; an open trade keeps its exchange stop and still exits by the model's rules. " +
+    "The bot replies at once; this page catches up within the hour.";
+  box.appendChild(h);
+  const c = document.createElement("div"); c.className = "caveat";
+  c.textContent = "Backtest headline: $500 (20 Oct 2013) → $10.49B (to 7 Dec 2026; live since). With funding/interest carry set to " +
+    "zero: $8.89B — carry was net income in this backtest, which live borrowing may not repeat. With harsh costs " +
+    "(10–20 bp slippage a side, +100 bp on stop exits, zero carry): $324M. Leverage is included in all three. The Dec 2026 audit " +
+    "judged this profile likely overfitted and riskier than V4 Safe (≈12.7% from liquidation at full size, vs 19%) — " +
+    "expect far less than any backtest.";
+  box.appendChild(c);
+}
+function renderV4Safe(){
+  const box = $id("v4ssig"), tag = $id("v4stag"), p = v4Prof(V4_SAFE), fr = v4Fresh();
+  box.textContent = "";
+  if (!p){ tag.textContent = "SHADOW · OFFLINE"; tag.className = "tag";
+    box.innerHTML = '<div class="err">⚠ V4 feed unreachable</div>'; return; }
+  tag.textContent = "SHADOW" + (fr.ok ? "" : " · STALE"); tag.className = "tag" + (fr.ok ? "" : " hit");
+  const chip = document.createElement("span"); chip.className = "chipdir " + p.side; chip.textContent = p.side; box.appendChild(chip);
+  const d1 = document.createElement("div"); d1.className = "d1";
+  const bits = [["As of", p.last_bar + " UTC"], ["Backtest from $500", fmtHyp(+p.equity_paper)],
+                p.pos ? ["Size", (+p.lev_now).toFixed(2) + "× · " + reasonTxt(p.regime)] : ["Harsh-cost backtest", "$40.7M"]];
+  for (const [k, v] of bits){ const r = document.createElement("div"); const b = document.createElement("b"); b.textContent = v;
+    r.appendChild(document.createTextNode(k + " ")); r.appendChild(b); d1.appendChild(r); }
+  box.appendChild(d1);
 }
 
 /* ── M1 stop check (owner 2026-11-22: the card said SHORT · LIVE for hours after the stop was
@@ -717,6 +883,7 @@ function m1LoanRow(warn){
 function m1LoanOutstanding(){
   return !!(S.rp && S.rp.borrowed && +S.rp.borrowed.total_usdt_value >= 0.005);
 }
+const M1_SHADOW = true;   // 2026-12: the account follows V4 10B; M1's card shows the model only
 function renderM1Position(){
   const st = S.m1state;
   if (!st) return;                                           // no live state -> card stays hidden
@@ -743,20 +910,21 @@ function renderM1Position(){
         const vv = document.createElement("span"); vv.className = "v mono"; vv.textContent = v;
         r.append(kk, vv); kvwrap.appendChild(r);
       }
-      const lr = m1LoanRow(true); if (lr) kvwrap.appendChild(lr);
+      const lr = M1_SHADOW ? null : m1LoanRow(true); if (lr) kvwrap.appendChild(lr);
       box.appendChild(kvwrap);
       const c = document.createElement("div"); c.className = "caveat";
       c.textContent = "⬆ Long: " + (na.long_condition || "—") + "  ·  ⬇ Short: " + (na.short_condition || "—") +
-        " — as of " + st.last_date + " close. Entries are regime-gated: conditions, not guaranteed fills.";
+        " — as of " + st.last_date + " close. Entries are regime-gated: conditions, not guaranteed fills." +
+        (M1_SHADOW ? " SHADOW model — not traded." : "");
       box.appendChild(c);
     } else {
-      const lr = m1LoanRow(true);
+      const lr = M1_SHADOW ? null : m1LoanRow(true);
       if (lr){ const w = document.createElement("div"); w.style.marginTop = "10px"; w.appendChild(lr); box.appendChild(w); }
       const c = document.createElement("div"); c.className = "caveat";
-      c.textContent = "No open position as of " + st.last_date + " close.";
+      c.textContent = (M1_SHADOW ? "SHADOW model — not traded. " : "") + "No open position as of " + st.last_date + " close.";
       box.appendChild(c);
     }
-    if (m1LoanOutstanding()){
+    if (!M1_SHADOW && m1LoanOutstanding()){
       const w = document.createElement("div"); w.className = "caveat";
       w.textContent = "⚠ balance owed while flat (margin loan and/or accrued interest) — repaying " +
         "it keeps new borrowing unblocked. Unpaid BNB interest froze all borrowing on 30 Oct 2026.";
@@ -791,7 +959,7 @@ function renderM1Position(){
   const conf = st.confidence ? st.confidence.score + "/100 (" + st.confidence.bucket + ")" : "—";
   /* your REAL fill (from the account tracker), when the account is in the same-direction trade —
      shown beside the model's paper entry so the two are never mistaken for each other */
-  const rp = S.rp && S.rp.open;
+  const rp = !M1_SHADOW && S.rp && S.rp.open;
   let myFill = null, myAvg = null;
   if (rp && (rp.side === "LONG" ? 1 : -1) === b.BW){
     myAvg = rp.entry_px != null ? +rp.entry_px : (rp.avg_entry != null ? +rp.avg_entry : null);
@@ -823,7 +991,7 @@ function renderM1Position(){
   const ax = !rp ? m1AccountExit() : null;          // how the account LEFT this model trade, if it did
   const exitTxt = a => "closed " + fmtUTC(a.closed) + (a.px ? " at " + fmtFull(a.px) : "") +
     (a.net != null ? " · " + (a.net >= 0 ? "+$" : "−$") + Math.abs(a.net).toFixed(2) + " net" : "");
-  if (S.rp && !inThisTrade){
+  if (!M1_SHADOW && S.rp && !inThisTrade){
     const r = document.createElement("div"); r.className = "kv";
     const kk = document.createElement("span"); kk.className = "k"; kk.textContent = "Your account (real)";
     const vv = document.createElement("span"); vv.className = "v mono";
@@ -847,9 +1015,10 @@ function renderM1Position(){
     r.append(kk, vv); box.appendChild(r);
   }
   /* amber on the owed row whenever the ACCOUNT is flat — in-trade borrow is the expected case */
-  const lr = m1LoanRow(!(S.rp && S.rp.open)); if (lr) box.appendChild(lr);
+  const lr = M1_SHADOW ? null : m1LoanRow(!(S.rp && S.rp.open)); if (lr) box.appendChild(lr);
   const c = document.createElement("div"); c.className = "caveat";
-  c.textContent = "As of " + st.last_date + " close · stop ratchets " + (long ? "up" : "down") +
+  c.textContent = (M1_SHADOW ? "SHADOW model — not traded; the account follows V4 10B. " : "") +
+    "As of " + st.last_date + " close · stop ratchets " + (long ? "up" : "down") +
     " with price, never loosens. Model entry = the daily close where the signal fired (drives the " +
     "stop & sizing); the account fills at an hourly cycle's market price once executable, so it differs.";
   box.appendChild(c);
@@ -1234,8 +1403,23 @@ function mbSeries(){      // full daily resolution — a period is sliced first 
 }
 
 /* ── chart 1: a start amount in each model over the chosen period (backtest) ── */
-const MODES = [["BOTH", "Both"], ["M1", "M1 vs M5"], ["MB", "Max B"]];
-const NAMES = { M1: "M1 vs M5", MB: "Max B", BTC: "BTC hold" };
+const MODES = [["ALL", "All"], ["V4", "V4 10B"], ["V4S", "V4 Safe"], ["M1", "M1 vs M5"], ["MB", "Max B"]];
+const NAMES = { V4: "V4 10B", V4S: "V4 Safe", M1: "M1 vs M5", MB: "Max B", BTC: "BTC hold" };
+/* the OLD published M1 curve (CoinGecko 2014 start, trades booked on their closing day until
+   mid-Sep 2026) — its staircase caveats apply only while that file is what the feed serves.
+   The corrected curve (Dec 2026 restatement) starts 18 Aug 2017 and marks every day. */
+const m1Old = () => !!(S.m1 && S.m1.length && S.m1[0].d < "2017-08-17");
+/* V4 paper equity: the frozen backtest's daily closes (v4_hist), continued by the live service's
+   daily closes (daily_tail) and its latest hourly mark. Never extrapolated with the live price. */
+function v4Series(k){
+  const h = S.v4h[k], p = v4Prof(k);
+  if (!h || !Array.isArray(h.daily) || !h.daily.length) return null;
+  const m = new Map(h.daily.map(q => [q[0], +q[1]]));
+  if (p && Array.isArray(p.daily_tail)) for (const q of p.daily_tail) if (+q[1] > 0) m.set(q[0], +q[1]);
+  const daily = [...m.entries()].filter(q => q[1] > 0).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([d, v]) => ({ t: ms(d), d, v }));
+  const hr = p && Array.isArray(p.hourly_14d) && p.hourly_14d.length ? p.hourly_14d[p.hourly_14d.length - 1] : null;
+  return { daily, mark: hr && +hr[1] > 0 ? { t: Math.min(parseUTC(hr[0]) + 36e5, Date.now()), v: +hr[1] } : null };
+}
 /* M1's line booked each whole trade on the day it CLOSED until the live engine began marking
    open trades daily (mid-Sep 2026): 286 changes in 4,670 days. */
 const STAIR_END = Date.UTC(2026, 8, 17);
@@ -1262,7 +1446,14 @@ function fullSeries(){
   const now = Date.now(), eod = pts => pts.map(p => ({ t: Math.min(p.t + DAY, now), v: p.v }));
   const out = [];
   /* the static fallback file is a sparse change-point curve: draw it as the staircase it is */
-  if (S.m1 && S.m1.length > 1) out.push({ id: "M1", key: NAMES.M1, col: COL.m1, pts: eod(S.m1), step: !S.m1live });
+  for (const [id, k, col] of [["V4", V4_TEN, COL.v4], ["V4S", V4_SAFE, COL.v4s]]){
+    const q = v4Series(k);
+    if (!q || q.daily.length < 2) continue;
+    const pts = eod(q.daily);
+    if (q.mark && q.mark.t > pts[pts.length - 1].t) pts.push(q.mark);
+    out.push({ id, key: NAMES[id], col, pts });
+  }
+  if (S.m1 && S.m1.length > 1) out.push({ id: "M1", key: NAMES.M1, col: COL.m1, pts: eod(S.m1), step: !S.m1live && m1Old() });
   const mb = mbSeries();
   if (mb && mb.length > 1) out.push({ id: "MB", key: NAMES.MB, col: COL.mb, pts: eod(mb) });
   if (S.btc && S.btc.length > 1) out.push({ id: "BTC", key: NAMES.BTC, col: COL.btc, pts: eod(S.btc) });
@@ -1311,14 +1502,15 @@ function draw(){
   const blank = msg => { ch.svg.textContent = ""; ch.geo = null; ch.snapT = []; ch.cross = []; ch.pin = null;
     ch.roRows.textContent = ""; ch.roT.textContent = ""; ch.roB.hidden = true; ch.paint = () => {};
     more.textContent = ""; note.textContent = msg; flush(); };
-  const want = mode === "BOTH" ? ["M1", "MB", "BTC"] : [mode, "BTC"];
+  const want = mode === "ALL" ? ["V4", "V4S", "M1", "MB", "BTC"] : [mode, "BTC"];
   const series = fullSeries().filter(s => want.includes(s.id));
   for (const id of want) if (!series.some(s => s.id === id))
     N.push(NAMES[id] + " is not shown: its data feed is unreachable right now.");
   if (!series.length) return blank("⚠ no curve data reachable — nothing to plot.");
-  /* every line starts equal at the left edge, so ALL begins at the first close EVERY shown
-     line has (the 6 Feb 2014 close while M1 is shown) — never from three different start dates */
-  const tLo = Math.max(...series.map(s => s.pts[0].t)), tHi = Math.max(...series.map(s => s.pts[s.pts.length - 1].t));
+  /* owner 2026-12-09: ALL begins at the EARLIEST record (V4, 20 Oct 2013 close) so each model shows
+     its own full history; a record that begins later enters with the same amount on its own first
+     day (M1 vs M5 on 18 Aug 2017). Shorter periods start every line equal at the left edge, as before. */
+  const tLo = Math.min(...series.map(s => s.pts[0].t)), tHi = Math.max(...series.map(s => s.pts[s.pts.length - 1].t));
   if (!(tHi > tLo)) return blank("⚠ curve data incomplete — nothing to plot.");
   const win = resolveWin(ch.P, tLo, tHi, PRESETS);
   ch.lo = tLo; ch.hi = tHi; ch.win = win; syncPeriod(ch, 1);
@@ -1332,10 +1524,12 @@ function draw(){
     let peak = 0, mdd = 0;
     for (const p of raw){ if (p.v > peak) peak = p.v; const dd = 1 - p.v / peak; if (dd > mdd) mdd = dd; }
     const full = raw.map(p => ({ t: p.t, v: p.v * f }));
-    lines.push({ id: s.id, key: s.key, col: s.col, step: s.step, src: s.pts, w: 2, full, pts: thin(full, 900), mdd, end: full[full.length - 1] });
+    lines.push({ id: s.id, key: s.key, col: s.col, step: s.step, src: s.pts, w: 2, full, pts: thin(full, 900), mdd,
+                 start: full[0].t, end: full[full.length - 1] });
   }
   if (!lines.length) return blank("No data in this period.");
   const x0 = win.a, x1 = Math.max(...lines.map(l => l.end.t)), spanD = (x1 - x0) / DAY;
+  const late = lines.filter(l => l.start > x0 + 2 * DAY);        // records that begin inside the period
   const dLab = t => fmtDay(t - 1);              // a point stamped at a day's END belongs to that day
   const vs = lines.flatMap(l => l.pts.map(p => p.v));
   /* at least ±10% around the start is always in view: a quiet month must not be stretched
@@ -1378,7 +1572,7 @@ function draw(){
   ch.paint();
 
   /* risk beside every result: the worst dip, and a per-year rate only where it means something */
-  const stair = lines.some(l => l.id === "M1") && (x0 < STAIR_END || !S.m1live);
+  const stair = m1Old() && lines.some(l => l.id === "M1") && (x0 < STAIR_END || !S.m1live);
   const hr = risk.insertRow(); hr.appendChild(document.createElement("th"));
   for (const l of lines){
     const th = document.createElement("th"), key = document.createElement("span");
@@ -1393,7 +1587,7 @@ function draw(){
   if (spanD >= 729){        // 2 years or more: annualising a single month would print absurd figures
     const r2 = risk.insertRow(); r2.insertCell().textContent = "Avg per year";
     for (const l of lines){
-      const c = r2.insertCell(), g = Math.pow(l.end.v / k, 365.25 * DAY / (l.end.t - x0));
+      const c = r2.insertCell(), g = Math.pow(l.end.v / k, 365.25 * DAY / (l.end.t - l.start));   // over the line's OWN span
       c.className = "mono " + (g >= 1 ? "pos" : "neg"); c.textContent = fmtRet(g);
     }
   }
@@ -1403,9 +1597,11 @@ function draw(){
            "The % figures are backtest results too — history, not an expectation.");
   const m1l = lines.find(l => l.id === "M1");
   if (m1l){
-    const s0 = m1Unmarked(m1l.src, x0), s1 = x1 < tHi - DAY && m1Unmarked(m1l.src, x1);
+    const s0 = m1Old() && m1Unmarked(m1l.src, x0), s1 = m1Old() && x1 < tHi - DAY && m1Unmarked(m1l.src, x1);
     if (s0 || s1) N.push("M1 was in the middle of a trade at this period's " + (s0 && s1 ? "start and end" : s0 ? "start" : "end") +
       ". Before mid-Sep 2026 its line only moved on the day a trade closed, so this period's M1 figure can be off by one whole trade.");
+    if (m1Old()) N.push("The M1 vs M5 line is still the OLD pre-restatement curve (CoinGecko 2014 start, next-day look-ahead) — " +
+      "far above its corrected record ($500 → $102K from Aug 2017). The restated curve replaces it at the next BTC-Signal run.");
     if (!S.m1live) N.push("M1 vs M5's live curve is unreachable — showing the static backtest file (trade-by-trade to " +
       dLab(m1l.src[m1l.src.length - 1].t) + ") instead.");
   }
@@ -1416,19 +1612,25 @@ function draw(){
            "the btc-power feed that carries the real 2014–2017 prices is unreachable.");
   flush();
 
-  note.textContent = "Backtest, not a forecast — a Nov 2026 walk-forward review judged M1's backtest growth optimistic, " +
-    "so plan on far less. Each line is that model's simulated record applied to " + fmtAmt(k) + " from the " +
-    dLab(x0) + " close; all lines start equal at the left edge." +
+  note.textContent = "Backtest, not a forecast — the Dec 2026 audit judged V4 10B likely overfitted and M1's old " +
+    "record optimistic (now restated); plan on far less. Each line is that model's simulated record applied to " + fmtAmt(k) + " from the " +
+    dLab(x0) + " close" + (late.length ? "; a record that begins later enters with " + fmtAmt(k) + " on its own first day (" +
+      late.map(l => l.key + " " + dLab(l.start)).join(", ") + "), so compare those lines from that day on." : "; all lines start equal at the left edge.") +
     (stair ? " †M1's dips look smaller than they were: before mid-Sep 2026 its line only moved on the day a trade " +
              "closed, so falls inside open trades are not counted." : "");
   const liveEdge = S.pxLive && win.b >= tHi - 60e3;
-  more.textContent = (m1l ? "M1 vs M5 = the BTC-Signal engine's curve (5× long / 2× short, real fees + funding; " +
+  more.textContent = (lines.some(l => l.id === "V4" || l.id === "V4S") ? "V4 10B / V4 Safe = the V4 engine's paper equity: " +
+    "its frozen backtest from Oct 2013 (costs and leverage as in that backtest), continued by the live model service — " +
+    "daily closes, then its latest hourly mark (never projected with the live price). " : "") +
+    (m1l ? "M1 vs M5 = the BTC-Signal engine's curve (5× long / 2× short" +
+    (m1Old() ? ", real fees + funding; " : "; corrected Dec 2026: fees, slippage, borrowing costs, no look-ahead; ") +
     (S.m1live ? "published daily" : "STATIC backtest file — live feed unreachable") + "). " : "") +
     (lines.some(l => l.id === "MB") ? "Max B = its simulation with 50 bp slippage per side, from btc-power. " : "") +
     "BTC hold = the same amount simply held in spot BTC — no leverage, no strategy. Log scale: equal heights are " +
     "equal % moves. A period runs from 00:00 UTC on its first date (the previous day's close) to the end of its last " +
-    "date — the same on both charts. All = from the " + dLab(tLo) + " close, the first day every shown line exists. " +
-    (liveEdge ? "The right edge is marked to the live BTC price" +
+    "date — the same on both charts. All = from the " + dLab(tLo) + " close, the first day of the earliest shown record; " +
+    "a record that begins later enters with the same amount on its own first day. " +
+    (liveEdge ? "The right edge of M1, Max B and BTC hold is marked to the live BTC price" +
         (S.m1stop && S.m1stop.hit ? " (M1 at its " + fmtFull(S.m1stop.stop) + " stop: stopped out " + dayLabel(S.m1stop.day) +
           ", recorded at the model's next update)" : "") + ". "
       : win.b >= tHi - 60e3 ? "No live price right now: the right edge is each line's last published value. " : "") +
@@ -1579,7 +1781,21 @@ function drawReal(){
     }
   }
   const view = [{ id: "REAL", key: "Real account", col: COL.m1, w: 2.5, pts: real, rp: twrOf(real) }];
-  const whatIfs = [["SIM", "Max B sim", COL.mb, simRaw], ["BTC", "BTC hold", COL.btc, btcRaw]];
+  /* V4 10B (the live model) paper equity from the SAME money: base = its daily close at the
+     real-account start; daily closes after it, then the service's hourly marks for the last 14 days.
+     Paper, never projected with the live price. */
+  let v4Raw = null;
+  { const q = v4Series(V4_TEN), hp = v4Prof(V4_TEN);
+    if (q){
+      let base = null; const pts = [];
+      for (const p of q.daily){ const t = p.t + DAY; if (t <= REAL_START_TS){ base = p.v; continue; } pts.push({ t, v: p.v }); }
+      const hrs = hp && Array.isArray(hp.hourly_14d) ? hp.hourly_14d.map(h => ({ t: parseUTC(h[0]) + 36e5, v: +h[1] }))
+        .filter(h => isFinite(h.t) && h.v > 0 && h.t <= Date.now()) : [];
+      const h0 = hrs.length ? hrs[0].t : Infinity;
+      const merged = [...pts.filter(p => p.t < h0), ...hrs];
+      if (base != null) v4Raw = [{ t: anchorT, v: base }, ...merged.filter(p => p.t > anchorT)];
+    } }
+  const whatIfs = [["V4", "V4 10B model", COL.v4, v4Raw], ["SIM", "Max B sim", COL.mb, simRaw], ["BTC", "BTC hold", COL.btc, btcRaw]];
   for (const [id, key, col, raw] of whatIfs){
     const f = raw && fundLine(raw, anchorT, anchor);
     if (f && f.pts.length > 1) view.push({ id, key, col, w: 1.5, raw, pts: f.pts, rp: f.rp });
@@ -1669,7 +1885,7 @@ function drawReal(){
     whole.map(w => w.key.replace(" account", "") + " " + pctS(w.r - 1, 1)).join(" · ") + ".";
 
   const mbExp = mbLiveExposure();
-  note2.textContent = "Blue = your ACTUAL Binance account (hourly, after all real costs). Amber and gray are " +
+  note2.textContent = "Blue = your ACTUAL Binance account (hourly, after all real costs). Purple, amber and gray are " +
     "what-if lines started from the same money " +
     (rebased ? "at the start of this period ($" + anchor.toFixed(2) + " on " + dM(anchorT) + ") — switching period restarts them, so their dollars change; the blue line never does."
              : "on " + fmtDay(anchorT0) + " ($" + anchor0.toFixed(2) + ").");
@@ -1692,10 +1908,12 @@ function drawReal(){
     notes2.appendChild(d); }
   more2.textContent = "Blue is the account equity from the tracker's snapshots (hourly for the last 90 days; each older day keeps " +
     "its lowest, highest and last reading), net of ALL real costs — trading fees, " +
-    "margin borrow interest, funding. Amber = the Max B @50bp backtest simulation (paper, not real fills)" +
+    "margin borrow interest, funding. The account traded M1 vs M5 from 20 Sep to 8 Dec 2026 and follows V4 10B from " +
+    "that model's next NEW trade; before then the purple line is a what-if. Purple = V4 10B's paper equity (daily " +
+    "closes, then its hourly marks; never projected with the live price). Amber = the Max B @50bp backtest simulation (paper, not real fills)" +
     (view.some(sr => sr.id === "SIM") ? "; Max B is now " + (mbExp ? Math.abs(mbExp).toFixed(2) + "× " + (mbExp > 0 ? "long" : "short") : "flat") : "") +
     ". Gray = the same money held in spot BTC — no margin, no strategy. " +
-    (!toNow ? "" : S.pxLive ? "All three lines are marked to the LIVE BTC price at the right edge; between Max B's daily " +
+    (!toNow ? "" : S.pxLive ? "Blue, amber and gray are marked to the LIVE BTC price at the right edge; between Max B's daily " +
                 "closes its mark assumes the current published exposure (estimate). "
               : "No live price right now: the right edge uses the last published values. ") +
     "A period runs from 00:00 UTC on its first date to the end of its last date. " +
@@ -1751,37 +1969,67 @@ $id("dq1").onclick = () => { CH1.P = { preset: null, from: iso(REAL_START_TS), t
 }
 
 /* ── head-to-head table ── */
-function renderH2H(){
-  const t = document.getElementById("h2h"); t.textContent = "";
-  const hr = t.insertRow();
-  for (const h of ["", "M1 vs M5", "Max B @50bp"]){
-    const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); }
-  const m1Final = S.m1 ? S.m1[S.m1.length - 1].v : null;
-  const sc50 = S.mb && S.mb.scenarios ? S.mb.scenarios["Max B @50bp"] : null;
-  const mbM = sc50 ? sc50.metrics : null;
-  const rows = [
-    ["Final (from $500, since 2014)", m1Final ? fmt$(m1Final) : "—", mbM ? fmt$(mbM.final) : "—"],
-    ["Avg per year (CAGR)", "201%/yr*", mbM ? Math.round(mbM.cagr * 100) + "%/yr" : "—"],
-    ["Sharpe", "1.38*", mbM ? mbM.sharpe.toFixed(2) : "—"],
-    ["Worst dip (max drawdown)", "−44%*", mbM ? "−" + Math.round(Math.abs(mbM.maxdd) * 100) + "%" : "—"],
-    ["Calmar", "4.54*", mbM ? (mbM.cagr / Math.abs(mbM.maxdd)).toFixed(2) : "—"],
-    ["Liquidations", "0", sc50 && sc50.liq != null ? String(sc50.liq) : "—"],
-    ["Leverage", "5× long / 2× short", "up to ~1.8× equity, dynamic"],
-    ["Costs", "real fees + funding", "50 bp slippage/side"],
-  ];
-  const swatches = [null, COL.m1, COL.mb];
-  for (const row of rows){
-    const r = t.insertRow();
-    row.forEach((c, i) => {
-      const td = r.insertCell();
-      if (i > 0 && row[0] === "Final (from $500, since 2014)" && swatches[i]){
-        const sw = document.createElement("span"); sw.className = "swatch"; sw.style.background = swatches[i];
-        td.appendChild(sw);
-      }
-      td.appendChild(document.createTextNode(c));
-      if (i > 0) td.className = "mono";
-    });
+function curveStats(pts, t0){
+  /* one window for every model: from the daily value AT t0 (the common start) to its latest value */
+  const w = pts.filter(p => p.t >= t0);
+  if (w.length < 30) return null;
+  let peak = 0, mdd = 0, sum = 0, sq = 0, n = 0;
+  for (let i = 0; i < w.length; i++){
+    const v = w[i].v; if (v > peak) peak = v; mdd = Math.max(mdd, 1 - v / peak);
+    if (i){ const r = v / w[i - 1].v - 1; sum += r; sq += r * r; n++; }
   }
+  const yrs = (w[w.length - 1].t - w[0].t) / (365.25 * DAY), g = w[w.length - 1].v / w[0].v;
+  const mu = sum / n, sd = Math.sqrt(Math.max(sq / n - mu * mu, 0));
+  const cagr = Math.pow(g, 1 / yrs) - 1;
+  return { g, cagr, mdd, sharpe: sd > 0 ? mu / sd * Math.sqrt(365) : null, calmar: mdd > 0 ? cagr / mdd : null };
+}
+function renderH2H(){
+  const t = $id("h2h"), note = $id("h2hNote"); t.textContent = "";
+  const sc = S.mb && S.mb.scenarios ? S.mb.scenarios : null, mbM = sc && sc["Max B @50bp"] ? sc["Max B @50bp"].metrics : null;
+  const v4d = k => { const q = v4Series(k); return q ? q.daily : null; };
+  const mb = mbSeries();
+  const C = [
+    { name: "V4 10B", col: COL.v4, pts: v4d(V4_TEN), head: "$10.49B (’13)", harsh: "$324M", lev: "≤4.95× L ≤3.95× S", role: "LIVE" },
+    { name: "V4 Safe", col: COL.v4s, pts: v4d(V4_SAFE), head: "$498M (’13)", harsh: "$40.7M", lev: "≤3.8×", role: "shadow" },
+    { name: "M1 vs M5", col: COL.m1, pts: m1Old() ? null : S.m1, head: "$102K (’17)",   // never stats from the pre-restatement curve
+      harsh: "$47.7K", lev: "5× L 2× S", role: "shadow" },
+    { name: "Max B", col: COL.mb, pts: mb, head: mbM ? fmtHyp(mbM.final) + " (’14)" : "—",
+      harsh: sc && sc["Max B @100bp"] ? fmtHyp(sc["Max B @100bp"].metrics.final) : "—", lev: "≤1.8×", role: "shadow" },
+  ];
+  /* owner 2026-12-09: each model over its OWN full record (V4 from Oct 2013), to its latest value */
+  const have = C.filter(c => c.pts && c.pts.length > 30);
+  for (const c of C){ c.t0 = c.pts && c.pts.length ? c.pts[0].t : NaN; c.st = c.pts ? curveStats(c.pts, c.t0) : null; }
+  const MY = t => isFinite(t) ? MON[new Date(t).getUTCMonth()] + " ’" + String(new Date(t).getUTCFullYear()).slice(2) : "—";
+  const hr = t.insertRow(); hr.appendChild(document.createElement("th"));
+  for (const c of C){ const th = document.createElement("th"), sw = document.createElement("span");
+    sw.className = "swatch"; sw.style.background = c.col; th.append(sw, document.createTextNode(c.name)); hr.appendChild(th); }
+  const f2 = v => v == null ? "—" : v.toFixed(2);
+  const rows = [
+    ["Role", c => c.role],
+    ["Record starts", c => MY(c.t0)],
+    ["$500 → now", c => c.st ? fmtHyp(500 * c.st.g) : "—"],
+    ["Avg per year", c => c.st ? fmtRet(1 + c.st.cagr) : "—"],
+    ["Worst dip", c => c.st ? "−" + Math.round(c.st.mdd * 100) + "%" : "—"],
+    ["Sharpe", c => c.st ? f2(c.st.sharpe) : "—"],
+    ["Calmar", c => c.st ? f2(c.st.calmar) : "—"],
+    ["Frozen headline", c => c.head],
+    ["Harsh-cost stress", c => c.harsh],
+    ["Leverage", c => c.lev],
+  ];
+  for (const [lab, fn] of rows){
+    const r = t.insertRow(); r.insertCell().textContent = lab;
+    for (const c of C){ const td = r.insertCell(); td.className = "mono"; td.textContent = fn(c); }
+  }
+  note.textContent = "Rows 3–7 are computed from each model's OWN record — from its first daily value to its latest " +
+    "one, on the same daily curves the chart uses — so the start dates differ (V4 Oct 2013, Max B Jan 2014, M1 Aug 2017) " +
+    "and long-run figures are not like-for-like; use a chart period to compare on equal dates. Frozen headline = the " +
+    "backtest figure at its end (V4: to 7 Dec 2026); \"now\" continues it with the live model's paper results. Cost models differ: V4 = its frozen backtest's costs; M1 = corrected Dec 2026 (0.10% fees, " +
+    "slippage, stop exits, 6% / 2% borrowing, no look-ahead); Max B = 50 bp slippage a side. Harsh-cost stress = " +
+    "each model's worst-case cost run (V4: audit Dec 2026; M1: " +
+    "restatement; Max B: 100 bp slippage). L / S = long / short leverage caps. Leverage is included in every figure. Backtests, not forecasts." +
+    (m1Old() ? " ⚠ M1 vs M5: the feed still serves the pre-restatement curve, so it is left out until the restated one publishes." : "") +
+    (have.length < C.length - (m1Old() ? 1 : 0) ? " ⚠ " + C.filter(c => !have.includes(c) && !(m1Old() && c.name === "M1 vs M5"))
+      .map(c => c.name).join(", ") + ": data unreachable — not shown." : "");
 }
 
 /* ── scenarios table ── */
@@ -1802,28 +2050,30 @@ function renderScen(){
   note.textContent = "0 bp is perfect-fill (untradeable upper bound); 50 bp is the headline; 100 bp is stressed.";
 }
 
-/* ── M1 slippage scenarios (static: 1-min intraday A/B, 2026-09-19) ── */
+/* ── M1 cost scenarios (static: corrected causal replay, Dec 2026 restatement) ── */
 function renderScenM1(){
-  const t = document.getElementById("scenM1"); t.textContent = "";
-  const BASE = 533394378;
-  const rows = [["0 bp (published backtest)", BASE], ["10 bp", 432155484],
-                ["25 bp", 314885956], ["50 bp", 185354180]];
+  const t = $id("scenM1"); t.textContent = "";
+  const rows = [["Light: 5 bp, no borrowing cost (the old basis)", 266066, 96, 50],
+                ["Fees 0.10% only", 198773, 90, 51],
+                ["Corrected — fees 0.10% + slip 0.05% + stop exits +0.10% + borrow 6% / 2%", 102394, 77, 54],
+                ["Measured borrow rates (3.3% / 1.3%)", 110683, 79, 53],
+                ["Harsh — slip 0.10% + stop +0.25% + borrow 12% / 4%", 47651, 63, 58]];
   const hr = t.insertRow();
-  for (const h of ["Stop-fill slippage", "Final (from $500)", "vs 0 bp"]){
+  for (const h of ["Costs", "Final (from $500)", "Avg / yr", "Worst dip"]){
     const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); }
-  for (const [name, fin] of rows){
-    const r = t.insertRow();
-    r.insertCell().textContent = name;
-    const c1 = r.insertCell(); c1.className = "mono"; c1.textContent = fmt$(fin);
-    const c2 = r.insertCell(); c2.className = "mono";
-    c2.textContent = fin === BASE ? "—" : pct(fin / BASE - 1, 0);
-  }
+  rows.forEach(([name, fin, cagr, dd], i) => {
+    const r = t.insertRow(), c0 = r.insertCell(); c0.textContent = name;
+    if (i === 2) c0.style.fontWeight = "700";
+    const c1 = r.insertCell(); c1.className = "mono"; c1.textContent = fmtFull(fin);
+    const c2 = r.insertCell(); c2.className = "mono"; c2.textContent = cagr + "%";
+    const c3 = r.insertCell(); c3.className = "mono"; c3.textContent = "−" + dd + "%";
+  });
 }
 
 /* ── trades ── */
 function tradeChips(){
   const row = document.getElementById("tradeToggle"); row.textContent = "";
-  for (const [id, lab] of [["MB","Max B"],["M1","M1 vs M5"]]){
+  for (const [id, lab] of [["V4","V4 10B"],["MB","Max B"],["M1","M1 vs M5"]]){
     const b = document.createElement("button");
     b.className = "chip" + (tradeSrc === id ? " on" : ""); b.textContent = lab;
     b.onclick = () => { tradeSrc = id; tradeChips(); renderTrades(); }; row.appendChild(b);
@@ -1833,7 +2083,7 @@ function renderTrades(){
   const t = document.getElementById("trades"), note = document.getElementById("tradeNote");
   t.textContent = "";
   const hr = t.insertRow();
-  for (const h of ["Dir","Entry","Exit","Gross","Costs (est)","Net"]){
+  for (const h of tradeSrc === "V4" ? ["Dir","Entry","Exit","Equity","Exit reason"] : ["Dir","Entry","Exit","Gross","Costs (est)","Net"]){
     const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); }
   const tradeDays = (ed, xd) => { const a = Date.parse(ed), b = xd ? Date.parse(xd) : Date.now();
     return isFinite(a) && isFinite(b) ? Math.max(0, (b - a) / DAY) : null; };
@@ -1851,6 +2101,28 @@ function renderTrades(){
     l2.textContent = "interest " + (intP == null ? "—" : "≈" + intP.toFixed(2) + "%");
     c.append(l1, l2); };
 
+  if (tradeSrc === "V4"){
+    /* V4 10B's own (paper) trades: its equity change over each trade already carries leverage,
+       fees, slippage and carry as in its backtest — no estimates are added here */
+    const p = v4Prof(V4_TEN);
+    if (!p || !Array.isArray(p.recent_trades)){ note.textContent = "⚠ V4 feed unreachable."; return; }
+    const txt = (r, v, cls) => { const c = r.insertCell(); c.textContent = v; if (cls) c.className = cls; return c; };
+    if (p.pos){
+      const r = t.insertRow(), ot = p.open_trade || {};
+      dirCell(r, p.pos > 0); cell(r, ot.entry_ts, +p.entry_px);
+      txt(r, "open", "sub"); txt(r, "—", "mono"); txt(r, "open · " + reasonTxt(p.regime));
+    }
+    for (const tr of [...p.recent_trades].reverse().slice(0, 12)){
+      const r = t.insertRow();
+      dirCell(r, tr.direction > 0); cell(r, tr.entry_ts, +tr.entry_price); cell(r, tr.exit_ts, +tr.exit_price);
+      retCell(r, +tr.ret_pct); txt(r, reasonTxt(tr.reason));
+    }
+    note.textContent = "V4 10B model trades — paper, newest first (the last 15 the service publishes). Equity = the change " +
+      "in the model's whole account over the trade, with leverage, fees, slippage and carry as in its backtest. Entry = the " +
+      "first entry price; adds and trims at other prices also count, so a trade can lose even when it exits beyond that entry. Times are UTC " +
+      "1-hour bars. Real fills are in the real-account table above.";
+    return;
+  }
   if (tradeSrc === "MB"){
     if (!(S.mb && S.mb.recent_trades)){ note.textContent = "⚠ btc-power feed unreachable."; return; }
     for (const tr of S.mb.recent_trades.slice(0, 12)){
