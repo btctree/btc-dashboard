@@ -207,6 +207,10 @@
 
   footer{font-size:11px; color:var(--mut); text-align:center; line-height:1.7; padding:6px 10px}
   footer a{color:var(--blu); text-decoration:none}
+  .routes .rt{margin:9px 0 2px; font-weight:600; color:var(--mut)}
+  .routes .rt.on{color:var(--ink)}
+  .routes .rc{font-size:12px; color:var(--mut); margin-left:14px; line-height:1.45}
+  .routes .rc b.y{color:var(--grn)} .routes .rc b.n{color:var(--red)}
 </style>
 </head>
 <body>
@@ -534,7 +538,11 @@ function loadAll(){
     ...[V4_TEN, V4_SAFE].map(k => S.v4h[k] ? Promise.resolve(S.v4h[k])        // history: once a day is plenty
       : J(V4_BASE + "v4_hist_" + k + ".json?d=" + new Date().toISOString().slice(0, 10))),
     S.v4t ? Promise.resolve(S.v4t) : J("./v4_trades_hist.json?d=" + new Date().toISOString().slice(0, 10)),  // every closed V4 trade to its build date
-  ]).then(([cl, al, sl, ch, ah, p, px, rp, bh, bk, bi, v4l, v4s, v4a, v4b, v4t]) => {
+    J(V4_BASE + "v4_next.json?t=" + Date.now()),      // what would open the next 10B trade (server, hourly)
+    J(V4_BASE + "v4_halt.json?t=" + Date.now()),      // registered 10B halt rule status (server, hourly)
+  ]).then(([cl, al, sl, ch, ah, p, px, rp, bh, bk, bi, v4l, v4s, v4a, v4b, v4t, v4n, v4hr]) => {
+    S.v4next = v4n.status === "fulfilled" && v4n.value && v4n.value.generated_utc ? v4n.value : null;
+    S.v4halt = v4hr.status === "fulfilled" && v4hr.value && v4hr.value.generated_utc ? v4hr.value : null;
     if (v4t.status === "fulfilled" && v4t.value && v4t.value.profiles) S.v4t = v4t.value;
     /* a failed refresh keeps nothing stale silently: the cards say OFFLINE / unreachable */
     S.v4 = v4l.status === "fulfilled" && v4l.value && v4l.value.profiles ? v4l.value : null;
@@ -788,6 +796,7 @@ function renderV4(){
   const kv = document.createElement("div"); kv.style.marginTop = "10px"; box.appendChild(kv);
   if (!fr.ok) kvRow(kv, "Model data", "⚠ " + fr.why + " — figures below may be out of date", "var(--amb)");
   kvRow(kv, "Binance link", ln.txt, ln.amb ? "var(--amb)" : "var(--grn)");
+  v4HaltRow(kv);
   if (p.pos){
     kvRow(kv, "Regime", reasonTxt(p.regime).toUpperCase());
     kvRow(kv, "Model size", (+p.lev_now).toFixed(2) + "× equity" + (p.pyr_stage ? " · " + p.pyr_stage + " add" + (p.pyr_stage > 1 ? "s" : "") : ""));
@@ -796,6 +805,7 @@ function renderV4(){
     v4StopRows(kv, p);
   } else {
     const lt = v4LastTrade(p); if (lt) kvRow(kv, "Last trade", lt);
+    v4NextRows(kv, box);
   }
   /* the REAL account, from the btc-power tracker — never assumed to match the model */
   const rp = S.rp, sw = ln.sw;
@@ -849,6 +859,80 @@ function renderV4(){
     "judged this profile likely overfitted and riskier than V4 Safe (≈12.7% from liquidation at full size, vs 19%) — " +
     "expect far less than any backtest.";
   fold.appendChild(c);
+}
+/* NEXT ENTRY (server v4_next.json, hourly, read-only): the model opens trades only at a 4-hour check
+   (00/04/08/12/16/20 UTC). "If checked now" = the real engine run on a copy of the model with the
+   still-forming 4-hour bar cut at the last hourly close — an estimate the rest of the bar can change. */
+const utcMs = s => Date.parse(String(s).replace(" ", "T") + ":00Z");
+function inHm(ms){
+  const m = Math.round(ms / 60000); if (m <= 0) return "due now";
+  return "in " + (m >= 60 ? Math.floor(m / 60) + " h " : "") + (m % 60) + " min";
+}
+function v4NextRows(kv, box){
+  const n = S.v4next;
+  if (!n){ kvRow(kv, "Next entry", "⚠ next-entry snapshot unreachable", "var(--amb)"); return; }
+  if (n.error){ kvRow(kv, "Next entry", "⚠ snapshot failed on the server — " + n.error.slice(0, 80), "var(--amb)"); return; }
+  const age = (Date.now() - utcMs(n.generated_utc.slice(0, 16))) / 3600000;
+  const p = v4Prof(V4_TEN);
+  if (age > 2.5 || (p && p.last_bar && n.model_last_bar < p.last_bar && age > 1.2)){
+    kvRow(kv, "Next entry", "⚠ snapshot from " + n.generated_utc.slice(5, 16) + " UTC is out of date", "var(--amb)"); return;
+  }
+  if (n.pos) return;
+  const due = utcMs(n.next_check_utc) - Date.now();
+  kvRow(kv, "Next 4-hour check", n.next_check_utc.slice(11) + " UTC · " + (due > -3600000 ? inHm(due) : "passed — page updates within the hour") + " · every 4 h");
+  const pv = n.provisional || {};
+  kvRow(kv, "If checked now", pv.entry ? "would open " + pv.dir + " · " + reasonTxt(pv.regime) + " (estimate)"
+    : "no trade (estimate at the " + n.as_of_close_utc.slice(11) + " close, " + fmtFull(n.as_of_price) + ")",
+    pv.entry ? "var(--amb)" : "");
+  const tg = n.triggers || {};
+  for (const d of ["SHORT", "LONG"]){
+    const t = tg[d]; if (!t) continue;
+    kvRow(kv, "Nearest " + d.toLowerCase() + " trigger", fmtFull(t.level) + " (" + (t.pct > 0 ? "+" : "−") + Math.abs(t.pct).toFixed(1) + "% from now) — " + t.text);
+  }
+  const on = (n.routes || []).filter(r => r.on).map(r => r.name);
+  if (!tg.LONG && !pv.entry) kvRow(kv, "Long side", "none near — " + v4LongGap(n));
+  if (!tg.SHORT && !pv.entry && !on.length) kvRow(kv, "Short side", "no price level alone would trigger a short now");
+  for (const b of n.blockers || []) kvRow(kv, "Blocked", b, "var(--amb)");
+  const fold = document.createElement("details"); fold.className = "more";
+  const fs = document.createElement("summary"); fs.textContent = "What would open the next trade — all 6 entry routes"; fold.appendChild(fs);
+  const wrap = document.createElement("div"); wrap.className = "routes";
+  for (const r of n.routes || []){
+    const h = document.createElement("div"); h.className = "rt" + (r.on ? " on" : "");
+    h.textContent = (r.on ? "● " : "○ ") + r.name + " → " + r.dir + (r.on ? " · signal ON" : "");
+    wrap.appendChild(h);
+    for (const c of r.conds || []){
+      const l = document.createElement("div"); l.className = "rc";
+      const m = document.createElement("b"); m.className = c.ok ? "y" : "n"; m.textContent = c.ok ? "✓ " : "✗ ";
+      l.append(m, document.createTextNode(c.text + (c.now ? " — now: " + c.now : "")));
+      wrap.appendChild(l);
+    }
+  }
+  const mk = n.market || {};
+  const cv = document.createElement("div"); cv.className = "caveat";
+  cv.textContent = "Routes are tried in this order; the first one whose signal is on opens the trade at the next 4-hour check (a bar = 4 hours). " +
+    "Trends now: long-term " + mk.lt + " · medium-term " + mk.mt + " · 4-hour " + mk.h4 + " · " + Math.abs(mk.below_high_pct) + "% below the 1-year high · ADX " + mk.adx + ". " +
+    "Levels are estimates as of the " + n.as_of_close_utc.slice(11) + " UTC close: the 20/30-bar lows and highs roll forward each 4 hours, " +
+    "and shorts are skipped if the fall is already very stretched (z20 ≤ " + n.short_z20_floor + "; now " + mk.z20 + "). Never a forecast.";
+  wrap.appendChild(cv);
+  fold.appendChild(wrap); box.appendChild(fold);
+}
+function v4LongGap(n){
+  const mk = n.market || {};
+  if (mk.lt === "DOWN") return "long-term trend down; needs the medium-term and 4-hour trends to turn up";
+  if (+mk.adx >= 25) return "needs the trends to turn up, or a calmer market (ADX < 25, now " + mk.adx + ") for a breakout";
+  return "needs the trends to line up (see the routes below)";
+}
+/* registered 10B halt rule (server v4_halt.json): alert-only, evaluated at each live 10B trade close */
+function v4HaltRow(kv){
+  const h = S.v4halt;
+  if (!h){ kvRow(kv, "Halt rule", "⚠ status unreachable", "var(--amb)"); return; }
+  if (!h.rule_sha256_ok){ kvRow(kv, "Halt rule", "⚠ rule file changed — automatic checks suspended", "var(--red)"); return; }
+  const lines = h.next_lines ? " · trade " + h.next_k + ": review < ×" + h.next_lines.review_mult.toFixed(2) + ", pause < ×" + h.next_lines.pause_mult.toFixed(2) : "";
+  if (h.status === "WAITING") kvRow(kv, "Halt rule", "armed · 0 live trades closed yet · checked at every close (Telegram)" + lines);
+  else if (h.status === "WINDOW_DONE") kvRow(kv, "Halt rule", "window finished (30 live trades)");
+  else kvRow(kv, "Halt rule", "live trade " + h.live_trades + "/30: " + (h.status === "PAUSE" ? "PAUSE RECOMMENDED" : h.status) +
+    " · ×" + (+h.mult).toFixed(3) + " · drawdown " + (+h.dd_pct).toFixed(1) + "%" + lines,
+    h.status === "PAUSE" ? "var(--red)" : h.status === "REVIEW" ? "var(--amb)" : "var(--grn)");
 }
 /* the model's two stops (engine compute_active_stops): the HARD stop exits the moment price touches
    it (the exchange stop on the live account); the 4-HOUR stop is checked only at each 4-hour open
