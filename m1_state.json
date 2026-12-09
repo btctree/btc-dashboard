@@ -1,50 +1,33 @@
 {
   "state": {
-    "BW": 0,
+    "BW": -1,
     "BK": "X",
-    "BY": 0.0,
-    "BV": 0.0,
-    "BU": 0.0
+    "BY": 47328.08,
+    "BV": 50641.05,
+    "BU": 4732.81
   },
-  "last_date": "2026-12-07",
-  "price": 47428.06,
+  "last_date": "2026-12-08",
+  "price": 47328.08,
   "regime": "TREND",
   "data_source": "Binance data.binance.vision + live klines top-up + CoinGecko pre-2017",
-  "signal": "FLAT",
-  "confidence": null,
-  "entry_bucket": null,
-  "entry_margin_pct": null,
-  "bear_regime": false,
+  "signal": "SHORT",
+  "confidence": {
+    "score": 39,
+    "bucket": "Low"
+  },
+  "entry_bucket": "Low",
+  "entry_margin_pct": 0.45,
+  "bear_regime": true,
   "cutloss_pct": 0.07,
   "stop_type": "trailing",
   "trail_pct": 0.07,
-  "leverage": null,
-  "margin_pct": null,
-  "next_action": {
-    "engine": "X",
-    "levels": {
-      "sma20": 57023.67,
-      "sma50": 69225.59,
-      "boll_up": 69444.41,
-      "boll_dn": 44602.94,
-      "rsi": 22.8,
-      "macd": -5997.2,
-      "macd_signal": -5049.9
-    },
-    "long_trigger": null,
-    "short_trigger": 47428.06,
-    "regime": "TREND",
-    "bias": "DOWN",
-    "pivot_sma50": 69225.59,
-    "ref_target": 43078.71,
-    "ref_type": "support / recent low",
-    "long_condition": "price reclaims SMA50 ($69,226) with MACD turning positive",
-    "short_condition": "RSI recovers above 35 (now 23) while price stays below SMA50 ($69,226)"
-  },
+  "leverage": 2.0,
+  "margin_pct": 0.45,
+  "next_action": null,
   "tg": {
-    "date": "2026-12-07",
-    "signal": "<b>BTC Daily Signal \u2014 2026-12-07</b>\nClose: <b>$47,428</b>\nMarket: TREND (type: Trend) | Engine: X\nAction: <b>\u26aa FLAT \u2014 no position</b>\n<i>data: Binance data.binance.vision + live klines top-up + CoinGecko pre-2017</i>",
-    "next": "<b>\ud83c\udfaf BTC Next-Action Watch \u2014 2026-12-07</b>\nCurrently <b>FLAT</b> \u00b7 price $47,428 \u00b7 regime TREND\nPotential: <b>DOWN \u2b07\ufe0f</b>\nPivot: SMA50 $69,226 (long above / short below)\nTarget: $43,079 (support / recent low)\n<i>Trend rides a 7% trailing stop \u2014 no fixed take-profit.</i>\n\n\u2b06\ufe0f To go <b>LONG</b>: price reclaims SMA50 ($69,226) with MACD turning positive\n\u2b07\ufe0f To go <b>SHORT</b>: RSI recovers above 35 (now 23) while price stays below SMA50 ($69,226) (est. ~$47,428)\n\nLevels \u2014 SMA20 $57,024 \u00b7 SMA50 $69,226 \u00b7 Boll $44,603-$69,444 \u00b7 RSI 22.8 \u00b7 MACD -5997\n<i>Entries are regime-gated \u2014 these are levels/conditions, not guaranteed fills.</i>",
-    "report": "<b>\ud83d\udcc8 BTC Strategy Report \u2014 2026-12-07</b>\nPosition: <b>FLAT</b> \u00b7 TREND \u00b7 engine X\n\n<b>Returns (unleveraged / strategy 5x\u00b72x)</b>\nToday: +0.0% / +0.0%\nWeek: +0.0% / +0.0%\nMonth: +21.1% / +25.0%\nHalf-year: +48.2% / +71.4%\nYear: +77.6% / +92.5%\n\n<b>Risk-adjusted (unleveraged curve)</b>\nMonth: Sharpe 8.81 \u00b7 Calmar 649.69\nHalf-year: Sharpe 2.33 \u00b7 Calmar 11.73\nYear: Sharpe 1.65 \u00b7 Calmar 7.61\nAll-time: Sharpe 1.44 \u00b7 Calmar 2.88\n\n<b>Recent vs long-run</b>\nWin rate 90d: 50% vs all-time 48% (+2 pts)\nTrades 90d: 4\n\nStrategy account (from $500, since 2013-04-28): <b>$624,336,020</b>\n<i>Binance data starts Aug-2017; the 12yr backtest ($533.4M \u2014 restated 2026-09-19: hold-through-neutral + 7% trailing stop) also counts 2014-2017. Leveraged ratios assume the stop holds intraday \u2014 optimistic.</i>"
+    "date": "2026-12-08",
+    "signal": "<b>BTC Daily Signal \u2014 2026-12-08</b>\nClose: <b>$47,328</b>\nMarket: TREND (type: Trend) | Engine: X\nAction: <b>\ud83d\udd34 SHORT (open short)</b>\nDirection: <b>SHORT</b> @ 2x\nEntry: $47,328\nTrailing stop: <b>$50,641</b>  (7% trailing \u2014 ratchets down with price, never loosens)\nSize: 45% of equity as margin (entry bucket)\nConfidence: 39/100 (Low) \u2014 relative setup strength\n<i>data: Binance data.binance.vision + live klines top-up + CoinGecko pre-2017</i>",
+    "next": null,
+    "report": "<b>\ud83d\udcc8 BTC Strategy Report \u2014 2026-12-08</b>\nPosition: <b>SHORT</b> \u00b7 TREND \u00b7 engine X\n\n<b>Returns (unleveraged / strategy 5x\u00b72x)</b>\nToday: +0.0% / +0.0%\nWeek: +0.0% / +0.0%\nMonth: +19.6% / +23.2%\nHalf-year: +48.2% / +71.4%\nYear: +77.6% / +92.5%\n\n<b>Risk-adjusted (unleveraged curve)</b>\nMonth: Sharpe 8.23 \u00b7 Calmar 549.54\nHalf-year: Sharpe 2.33 \u00b7 Calmar 11.73\nYear: Sharpe 1.65 \u00b7 Calmar 7.61\nAll-time: Sharpe 1.44 \u00b7 Calmar 2.88\n\n<b>Recent vs long-run</b>\nWin rate 90d: 50% vs all-time 48% (+2 pts)\nTrades 90d: 4\n\nStrategy account (from $500, since 2013-04-28): <b>$624,336,020</b>\n<i>Binance data starts Aug-2017; the 12yr backtest ($533.4M \u2014 restated 2026-09-19: hold-through-neutral + 7% trailing stop) also counts 2014-2017. Leveraged ratios assume the stop holds intraday \u2014 optimistic.</i>"
   }
 }
