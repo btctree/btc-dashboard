@@ -2184,7 +2184,7 @@ function drawReal(){
   if (m1Old() && S.m1){ const d = document.createElement("div");
     d.textContent = "⚠ The M1 vs M5 shadow line appears once its restated curve publishes (next BTC-Signal run, ~00:11 UTC) — the old curve is not shown here.";
     notes2.appendChild(d); }
-  const whatIfs = [["V4", "V4 10B model", COL.v4, v4Raw], ["V4S", "V4 Safe shadow", COL.v4s, v4sRaw], ["M1", "M1 model (full size)", COL.m1, m1Raw], ["SIM", "Max B sim", COL.mb, simRaw], ["BTC", "BTC hold", COL.btc, btcRaw]];
+  const whatIfs = [["V4", "V4 10B model", COL.v4, v4Raw], ["V4S", "V4 Safe shadow", COL.v4s, v4sRaw], ["M1", "M1 model", COL.m1, m1Raw], ["SIM", "Max B sim", COL.mb, simRaw], ["BTC", "BTC hold", COL.btc, btcRaw]];
   for (const [id, key, col, raw] of whatIfs){
     const f = raw && fundLine(raw, anchorT, anchor);
     if (f && f.pts.length > 1) view.push({ id, key, col, w: 1.5, raw, pts: f.pts, rp: f.rp });
@@ -2278,7 +2278,8 @@ function drawReal(){
   note2.textContent = "Blue = your ACTUAL Binance account (hourly, after all real costs) — it traded M1 vs M5 until 8 Dec " +
     "2026 and follows V4 10B from that model's next NEW trade once the server is armed (" +
     (S.v4sw ? (S.v4sw.mode === "LIVE" ? "armed now" : "dry-run now: nothing is traded") : "link status unknown") + "). " +
-    "Pink is the M1 model at FULL size; the account traded the same M1 signals at a smaller, conviction-based size — that is why blue and pink differ. " +
+    "Blue traded the same M1 signals at the same size as the pink M1 model until 8 Dec; blue is ahead mainly because of one extra " +
+    "+$21 trade on 21 Sep (a signal glitch, fixed that day) and a cheaper long entry on 22 Sep — execution luck, not an edge. " +
     "Purple (V4 10B), teal (V4 Safe shadow), pink (M1 model), amber and gray are " +
     "what-if lines started from the same money " +
     (rebased ? "at the start of this period ($" + anchor.toFixed(2) + " on " + dM(anchorT) + ") — switching period restarts them, so their dollars change; the blue line never does."
@@ -2305,10 +2306,10 @@ function drawReal(){
     "margin borrow interest, funding. The account traded M1 vs M5 from 20 Sep to 8 Dec 2026 and follows V4 10B from " +
     "that model's next NEW trade; before then the purple line is a what-if. Purple = V4 10B's paper equity (daily " +
     "closes, then its hourly marks; never projected with the live price). Teal = V4 Safe's paper equity, built the same way (shadow: " +
-    "signals only, never traded). Pink = the M1 vs M5 MODEL at its full size (5× long / 2× short), restated curve. " +
-    "Until 8 Dec the blue account traded these same M1 signals, but the trader sized each trade by the model's conviction " +
-    "(about 1–3× long, ~1.2× short in Sep–Nov), so blue and pink differ: the smaller long lost less in Oct, the smaller short " +
-    "gained less in Nov (shadow now; " +
+    "signals only, never traded). Pink = the M1 vs M5 model's own restated record, sized by its conviction like the trader " +
+    "(Sep–Nov: ~3.3× on the long, ~1.2× on the short; the account ~3.2× / ~1.2×). Blue vs pink since 20 Sep: the account's extra " +
+    "21 Sep trade (a phantom signal from a still-open daily candle, fixed the same day) made +$21.19 (+6.9%); its long entered on 22 Sep at " +
+    "$85,251 instead of the model's $86,620 close (−16.8% vs −20.6%); the Nov short was about equal (+28.1% vs +28.6%) (shadow now; " +
     "daily closes, live-like costs; never projected). Amber = the Max B @50bp backtest simulation (paper, not real fills)" +
     (view.some(sr => sr.id === "SIM") ? "; Max B is now " + (mbExp ? Math.abs(mbExp).toFixed(2) + "× " + (mbExp > 0 ? "long" : "short") : "flat") : "") +
     ". Gray = the same money held in spot BTC — no margin, no strategy. " +
