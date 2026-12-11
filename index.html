@@ -808,14 +808,27 @@ function renderSignals(){
       /* carried from the model's last close to the live price at its current size */
       const mark = !S.mbStale && S.pxLive && S.px > 0 && cl > 0 ? 1 + sgn * x * (S.px / cl - 1) : 1;
       c.dir = g.direction; c.sub = "since " + dayLabel(g.entry_date) + " close";
+      /* peak size inside this trade (explains a large trade P&L on a now-small position) */
+      const pk = (g.position_actions || []).reduce((m, a) => +a.to_x > m.x ? { x: +a.to_x, d: a.date } : m, { x: 0, d: "" });
+      /* Max B has NO price stop: its record exits only when the signal turns (growth_engine.sim). The feed's
+         "cutloss" (entry ∓15%) is an alert level only — say so, and when a close first went through it */
+      const cl0 = +g.cutloss, closes = S.mb.close || [];
+      let crossed = "";
+      if (cl0 > 0) for (let i = 0; i < dts.length; i++)
+        if (dts[i] > g.entry_date && (sgn > 0 ? +closes[i] < cl0 : +closes[i] > cl0)){ crossed = dts[i]; break; }
       c.open = { when: dayLabel(g.entry_date) + " close", entry: +g.entry_price,
-        size: x.toFixed(2) + "× equity" + (+g.avg_entry > 0 ? " · avg entry " + fmtFull(+g.avg_entry) : ""),
+        size: x.toFixed(2) + "× equity" + (pk.x > x + 0.005 ? " · peak " + pk.x.toFixed(2) + "× " + dayLabel(pk.d) : "") +
+              (+g.avg_entry > 0 ? " · avg entry " + fmtFull(+g.avg_entry) : ""),
         engine: (g.engines || L.engines || []).join(", ") + " · " + reasonTxt(g.regime || L.regime),
-        stop: +g.cutloss > 0 ? fmtFull(+g.cutloss) + " cut-loss" : "—",
+        stop: "none — exits only when its signal turns",
         r: eq0 > 0 && eqL > 0 ? eqL * mark / eq0 - 1 : NaN, eq0 };
-      const la = g.latest_action;
-      if (la) c.more = "Latest change: " + la.type + " " + (+la.from_x).toFixed(2) + "× → " + (+la.to_x).toFixed(2) + "× on " +
+      /* last REAL size change inside the trade (latest_action is HOLD on most days) */
+      const acts = g.position_actions || [], la = acts.length ? acts[acts.length - 1] : g.latest_action;
+      if (la && la.type !== "HOLD") c.more = "Last size change: " + la.type + " " + (+la.from_x).toFixed(2) + "× → " + (+la.to_x).toFixed(2) + "× on " +
         dayLabel(la.date) + (la.reason ? " (" + la.reason + ")" : "") + ". " + c.more;
+      if (cl0 > 0) c.more = "The " + fmtFull(cl0) + " cut-loss in Max B's feed (entry " + (sgn > 0 ? "−" : "+") + "15%) is an alert level, " +
+        "not an exit — its record never closes on it" + (crossed ? "; price closed through it on " + dayLabel(crossed) +
+        " and the model cut its size instead (" + (pk.x > x + 0.005 ? pk.x.toFixed(2) + "× → " : "") + x.toFixed(2) + "× now)" : "") + ". " + c.more;
     } else {
       const t = (S.mb.recent_trades || []).find(q => !q.open);
       if (t){
