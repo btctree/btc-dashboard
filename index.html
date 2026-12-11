@@ -642,10 +642,11 @@ const sgnHyp = v => (v >= 0 ? "+" : "") + fmtHyp(v);
 const monYr = d => { const x = new Date(ms(String(d).slice(0, 10))); return MON[x.getUTCMonth()] + " " + x.getUTCFullYear(); };
 const tradeTxt = (dir, a, b) => dir + " · " + a + " → " + b;
 const hhmm = ts => dayLabel(String(ts).slice(0, 10)) + " " + String(ts).slice(11, 16);   // "3 Dec 16:00" (UTC)
-function pnlRows(kv, r, eq0){
+function pnlRows(kv, r, eq0, est){
+  /* est = the model has not booked this exit yet: figure from the stop price alone, before its costs */
   if (!isFinite(r)){ kvRow(kv, "Trade P&L", "—"); return; }
   const col = r > 0 ? "var(--grn)" : r < 0 ? "var(--red)" : "", a = acctUsd();
-  kvRow(kv, "Trade P&L", sgnPct(r) + " of equity", col);
+  kvRow(kv, "Trade P&L", (est ? "≈ " : "") + sgnPct(r) + " of equity" + (est ? " (before costs)" : ""), col);
   kvRow(kv, "· on the backtest", eq0 > 0 ? sgnHyp(eq0 * r) + " on " + fmtHyp(eq0) : "—", eq0 > 0 ? col : "");
   kvRow(kv, "· on your account", a ? sgnHyp(a * r) + " on " + fmtHyp(a) : "— (account size unavailable)", a ? col : "");
 }
@@ -672,7 +673,7 @@ function shadowCard(boxId, tagId, c){
     kvRow(kv, "Position", "none");
     const l = c.last;
     kvRow(kv, "Last trade", l ? l.txt : "—");
-    if (l){ kvRow(kv, "Entry → exit", fmtFull(l.pa) + " → " + fmtFull(l.pb)); kvRow(kv, "Engine", l.engine || "—"); pnlRows(kv, l.r, l.eq0); }
+    if (l){ kvRow(kv, "Entry → exit", fmtFull(l.pa) + " → " + fmtFull(l.pb)); kvRow(kv, "Engine", l.engine || "—"); pnlRows(kv, l.r, l.eq0, l.est); }
   }
   kvRow(kv, "As of", c.asOf || "—");
   kvRow(kv, "Backtest from $500", c.bt || "—");
@@ -758,7 +759,7 @@ function renderSignals(){
         c.sub = "stopped out " + dayLabel(sh.day) + " at " + fmtFull(sh.stop);
         c.last = { txt: tradeTxt(long ? "LONG" : "SHORT", d0 ? dayLabel(d0) + " close" : "—", dayLabel(sh.day) + " (stop)"), pa: E, pb: sh.stop,
           engine: eng + " · exit: " + Math.round((st.trail_pct || .07) * 100) + "% trailing stop",
-          r: (long ? 1 : -1) * k * (sh.stop / E - 1), eq0 };
+          r: (long ? 1 : -1) * k * (sh.stop / E - 1), eq0, est: true };
         const stale = Math.round((Date.now() - ms(st.last_date)) / DAY) > 2;
         c.more = "BTC traded at " + fmtFull(sh.extreme) + " on " + dayLabel(sh.day) + ", past the " + fmtFull(sh.stop) + " stop. " +
           (stale ? "The model's daily update is overdue; it books this exit when it next runs. "
@@ -1610,7 +1611,7 @@ function draw(){
   if (!series.length) return blank("⚠ no curve data reachable — nothing to plot.");
   /* owner 2026-12-09: ALL begins at the EARLIEST record (V4, 20 Oct 2013 close) so each model shows
      its own full history; a record that begins later enters with the same amount on its own first
-     day (Max B 14 Jan 2014; BTC hold starts with the earliest record). Shorter periods start every line equal at the left edge. */
+     day (Max B 17 Dec 2013 on V4's data; BTC hold starts with the earliest record). Shorter periods start every line equal at the left edge. */
   const tLo = Math.min(...series.map(s => s.pts[0].t)), tHi = Math.max(...series.map(s => s.pts[s.pts.length - 1].t));
   if (!(tHi > tLo)) return blank("⚠ curve data incomplete — nothing to plot.");
   const win = resolveWin(ch.P, tLo, tHi, PRESETS);
@@ -1729,7 +1730,7 @@ function draw(){
     N.push(l.key + " data ends " + dLab(l.end.t) + " (its feed is unreachable) — its figures stop there.");
   if (!S.btcReal && x0 < ms(BTC_REAL_FROM) + DAY && lines.some(l => l.id === "BTC"))
     N.push("BTC hold is unreliable for any period that starts on or before 17 Aug 2017 right now (it can be several times off): " +
-           "the btc-power feed that carries the real 2014–2017 prices is unreachable.");
+           "V4's pre-2017 price file and the btc-power feed are both unreachable, so only filler prices remain.");
   flush();
 
   note.textContent = "Backtest, not a forecast — the Dec 2026 audit judged V4 10B likely overfitted and M1's old " +
@@ -2392,7 +2393,7 @@ function renderH2H(){
     { name: "V4 Safe", col: COL.v4s, pts: v4d(V4_SAFE), head: "$498M (’13)", harsh: "$40.7M", lev: "≤3.8× L ≤3.0× S", role: "shadow" },
     { name: "M1 vs M5", col: COL.m1, pts: m1Old() ? null : S.m1, head: m1Rec().head,   // never stats from the pre-restatement curve
       harsh: m1Rec().harsh, lev: "5× L 2× S", role: "shadow" },
-    { name: "Max B", col: COL.mb, pts: mb, head: mbM ? fmtHyp(mbM.final) + " (’14)" : "—",
+    { name: "Max B", col: COL.mb, pts: mb, head: mbM ? fmtHyp(mbM.final) + (S.mb.dates && S.mb.dates[0] ? " (’" + String(S.mb.dates[0]).slice(2, 4) + ")" : "") : "—",   // record start year from the feed (V4 data since 2026-12-09: ’13)
       harsh: sc && sc["Max B @100bp"] ? fmtHyp(sc["Max B @100bp"].metrics.final) : "—", lev: "≤1.8×", role: "shadow" },
   ];
   /* owner 2026-12-09: each model over its OWN full record (V4 from Oct 2013), to its latest value */
