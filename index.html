@@ -779,9 +779,12 @@ function renderSignals(){
       if (lc){
         const e0 = m1EqAt(lc.a.date), e1 = m1EqAt(lc.b.date);
         c.sub = "since " + dayLabel(lc.b.date);
-        c.last = { txt: tradeTxt(lc.a.action === "Buy" ? "LONG" : "SHORT", dayLabel(lc.a.date) + " close", dayLabel(lc.b.date) + " close"),
+        /* M1 enters and exits by signal AT the close; an exit price away from that day's close
+           (> 0.1%) was a stop hit intraday (meaning audit 2026-12-11: the 9 Dec stop-out read "9 Dec close") */
+        const dc = (S.btc || []).find(q => q.d === lc.b.date), stopX = dc && dc.v > 0 && Math.abs(+lc.b.price / dc.v - 1) > 0.001;
+        c.last = { txt: tradeTxt(lc.a.action === "Buy" ? "LONG" : "SHORT", dayLabel(lc.a.date) + " close", dayLabel(lc.b.date) + (stopX ? " (stop)" : " close")),
           pa: +lc.a.price, pb: +lc.b.price,
-          engine: (lc.a.engine || "—") + (lc.b.engine && lc.b.engine !== lc.a.engine ? " · exit by engine " + lc.b.engine : ""),
+          engine: (lc.a.engine || "—") + (stopX ? " · exit: stop hit intraday" : lc.b.engine && lc.b.engine !== lc.a.engine ? " · exit by engine " + lc.b.engine : ""),
           r: e0 > 0 && e1 > 0 ? e1 / e0 - 1 : NaN, eq0: e0 };
       }
       const na = st && st.next_action;
@@ -801,41 +804,54 @@ function renderSignals(){
       bt: s50 && s50.metrics ? fmtHyp(+s50.metrics.final) + " since " + (dts[0] ? monYr(dts[0]) : "—") : "—",
       harsh: s100 && s100.metrics ? fmtHyp(+s100.metrics.final) : "—",
       more: "Decides at each daily close; size follows the ensemble's conviction (up to 5×), so it adds and reduces inside a trade." };
+    /* TIMING (meaning audit 2026-12-11): in growth_engine.sim the exposure decided at close i-1 earns the
+       move to close i, so the backtest ACTS at close i-1 — but the feed dates each entry / size change at
+       day i with close[i] (one close late). Its own trade P&L (apex_ret, from eq[i-1]) uses the right base.
+       The card shows the backtest's real timing: each feed date moved back to the previous close. */
+    const closes = S.mb.close || [];
+    const actAt = d => { const i = dts.indexOf(d); return i > 0 ? { d: dts[i - 1], p: +closes[i - 1] } : null; };
     const g = S.mb.in_position ? S.mb.model_growth : null;
     if (g && (g.direction === "LONG" || g.direction === "SHORT")){
       const sgn = g.direction === "LONG" ? 1 : -1, x = +g.exposure_mult || 0, cl = +S.mb.price;
-      const eq0 = eqAt(g.entry_date), eqL = eqAt(S.mb.as_of);
+      const en = actAt(g.entry_date) || { d: g.entry_date, p: +g.entry_price };
+      const eq0 = eqAt(en.d), eqL = eqAt(S.mb.as_of);
       /* carried from the model's last close to the live price at its current size */
       const mark = !S.mbStale && S.pxLive && S.px > 0 && cl > 0 ? 1 + sgn * x * (S.px / cl - 1) : 1;
-      c.dir = g.direction; c.sub = "since " + dayLabel(g.entry_date) + " close";
+      c.dir = g.direction; c.sub = "since " + dayLabel(en.d) + " close";
       /* peak size inside this trade (explains a large trade P&L on a now-small position) */
       const pk = (g.position_actions || []).reduce((m, a) => +a.to_x > m.x ? { x: +a.to_x, d: a.date } : m, { x: 0, d: "" });
-      /* Max B has NO price stop: its record exits only when the signal turns (growth_engine.sim). The feed's
-         "cutloss" (entry ∓15%) is an alert level only — say so, and when a close first went through it */
-      const cl0 = +g.cutloss, closes = S.mb.close || [];
-      let crossed = "";
-      if (cl0 > 0) for (let i = 0; i < dts.length; i++)
-        if (dts[i] > g.entry_date && (sgn > 0 ? +closes[i] < cl0 : +closes[i] > cl0)){ crossed = dts[i]; break; }
-      c.open = { when: dayLabel(g.entry_date) + " close", entry: +g.entry_price,
-        size: x.toFixed(2) + "× equity" + (pk.x > x + 0.005 ? " · peak " + pk.x.toFixed(2) + "× " + dayLabel(pk.d) : "") +
-              (+g.avg_entry > 0 ? " · avg entry " + fmtFull(+g.avg_entry) : ""),
-        engine: (g.engines || L.engines || []).join(", ") + " · " + reasonTxt(g.regime || L.regime),
+      const pkD = pk.d ? (actAt(pk.d) || { d: pk.d }).d : "";
+      const ot = (S.mb.recent_trades || []).find(q => q.open), rgNow = g.regime || L.regime;
+      c.open = { when: dayLabel(en.d) + " close", entry: en.p,
+        size: x.toFixed(2) + "× equity" + (pk.x > x + 0.005 ? " · peak " + pk.x.toFixed(2) + "× " + dayLabel(pkD) : ""),
+        /* the trade's own engine and market at entry (Max B's trade record); today's regime only if it differs */
+        engine: ot ? (ot.strategy || "—") + " · " + reasonTxt(ot.market) + (rgNow && rgNow !== ot.market ? " · now " + reasonTxt(rgNow) : "")
+                   : (g.engines || L.engines || []).join(", ") + " · " + reasonTxt(rgNow),
+        /* Max B has NO price stop: its record exits only when the signal turns (growth_engine.sim) */
         stop: "none — exits only when its signal turns",
         r: eq0 > 0 && eqL > 0 ? eqL * mark / eq0 - 1 : NaN, eq0 };
       /* last REAL size change inside the trade (latest_action is HOLD on most days) */
       const acts = g.position_actions || [], la = acts.length ? acts[acts.length - 1] : g.latest_action;
-      if (la && la.type !== "HOLD") c.more = "Last size change: " + la.type + " " + (+la.from_x).toFixed(2) + "× → " + (+la.to_x).toFixed(2) + "× on " +
-        dayLabel(la.date) + (la.reason ? " (" + la.reason + ")" : "") + ". " + c.more;
-      if (cl0 > 0) c.more = "The " + fmtFull(cl0) + " cut-loss in Max B's feed (entry " + (sgn > 0 ? "−" : "+") + "15%) is an alert level, " +
-        "not an exit — its record never closes on it" + (crossed ? "; price closed through it on " + dayLabel(crossed) +
-        " and the model cut its size instead (" + (pk.x > x + 0.005 ? pk.x.toFixed(2) + "× → " : "") + x.toFixed(2) + "× now)" : "") + ". " + c.more;
+      const laD = la ? (actAt(la.date) || { d: la.date }).d : "";
+      let more = "";
+      if (+g.cutloss > 0) more += "Max B's feed also lists a " + fmtFull(+g.cutloss) + " \u201ccut-loss\u201d (its listed entry " + (sgn > 0 ? "−" : "+") +
+        "15%): an alert level only — its record never exits on it; it cuts size as conviction falls instead" +
+        (pk.x > x + 0.005 ? " (peak " + pk.x.toFixed(2) + "× → " + x.toFixed(2) + "× now)" : "") + ". ";
+      if (la && la.type !== "HOLD") more += "Last size change: " + la.type + " " + (+la.from_x).toFixed(2) + "× → " + (+la.to_x).toFixed(2) + "× at the " +
+        dayLabel(laD) + " close" + (la.reason ? " (" + la.reason + ")" : "") + ". ";
+      more += "Dates and prices here are when its backtest acted — one close earlier than Max B's own feed lists them. ";
+      c.more = more + c.more;
     } else {
       const t = (S.mb.recent_trades || []).find(q => !q.open);
       if (t){
-        const e0 = eqAt(t.entry_dt), e1 = eqAt(t.exit_dt);
+        const en = actAt(t.entry_dt) || { d: t.entry_dt, p: +t.entry };
+        const e0 = eqAt(en.d), e1 = eqAt(t.exit_dt);
         c.sub = "since " + dayLabel(t.exit_dt);
-        c.last = { txt: tradeTxt(t.direction, dayLabel(t.entry_dt) + " close", dayLabel(t.exit_dt) + " close"), pa: +t.entry, pb: +t.exit,
-          engine: (t.strategy || "—") + " · exit: " + (t.reason || "—"), r: e0 > 0 && e1 > 0 ? e1 / e0 - 1 : NaN, eq0: e0 };
+        /* exits are dated right in the feed (the last day held ends at that close) */
+        c.last = { txt: tradeTxt(t.direction, dayLabel(en.d) + " close", dayLabel(t.exit_dt) + " close"), pa: en.p, pb: +t.exit,
+          engine: (t.strategy || "—") + " · exit: " + (t.reason || "—"),
+          r: isFinite(+t.apex_ret) ? +t.apex_ret : e0 > 0 && e1 > 0 ? e1 / e0 - 1 : NaN, eq0: e0 };
+        c.more = "Dates and prices here are when its backtest acted (entries one close earlier than Max B's own feed lists them). " + c.more;
       }
     }
     shadowCard("mbsig", "mbtag", c);
@@ -998,7 +1014,10 @@ function v4NextRows(kv, box){
   const tg = n.triggers || {};
   for (const d of ["SHORT", "LONG"]){
     const t = tg[d]; if (!t) continue;
-    kvRow(kv, "Nearest " + d.toLowerCase() + " trigger", fmtFull(t.level) + " (" + (t.pct > 0 ? "+" : "−") + Math.abs(t.pct).toFixed(1) + "% from now) — " + t.text);
+    /* distance from the live price (the snapshot's pct is from its last hourly close) */
+    const tp = S.pxLive && S.px > 0 ? 100 * (+t.level / S.px - 1) : +t.pct;
+    kvRow(kv, "Nearest " + d.toLowerCase() + " trigger", fmtFull(t.level) + " (" + (tp > 0 ? "+" : "−") + Math.abs(tp).toFixed(1) + "% from " +
+      (S.pxLive && S.px > 0 ? "now" : "the " + n.as_of_close_utc.slice(11) + " close") + ") — " + t.text);
   }
   const on = (n.routes || []).filter(r => r.on).map(r => r.name);
   if (!tg.LONG && !pv.entry) kvRow(kv, "Long side", "none near — " + v4LongGap(n));
@@ -1525,6 +1544,13 @@ function v4Series(k){
   const m = new Map(h.daily.map(q => [q[0], +q[1]]));
   if (p && Array.isArray(p.daily_tail)) for (const q of p.daily_tail) if (+q[1] > 0) m.set(q[0], +q[1]);
   const daily = [...m.entries()].filter(q => q[1] > 0).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([d, v]) => ({ t: ms(d), d, v }));
+  /* the record starts with start_cash at 00:00 UTC on its `from` day (= the previous day's close); the
+     first daily value is already AFTER that day's trading (10B: $491.69 on 20 Oct 2013), so without this
+     anchor "$500 → now" read 1.7% high and the 2013 row +263% instead of +257% (meaning audit 2026-12-11) */
+  if (+h.start_cash > 0 && h.from && daily.length && daily[0].d === h.from){
+    const d0 = new Date(ms(h.from) - DAY).toISOString().slice(0, 10);
+    daily.unshift({ t: ms(d0), d: d0, v: +h.start_cash });
+  }
   const hr = p && Array.isArray(p.hourly_14d) && p.hourly_14d.length ? p.hourly_14d[p.hourly_14d.length - 1] : null;
   return { daily, mark: hr && +hr[1] > 0 ? { t: Math.min(parseUTC(hr[0]) + 36e5, Date.now()), v: +hr[1] } : null };
 }
@@ -2407,7 +2433,7 @@ function renderH2H(){
     { name: "M1 vs M5", col: COL.m1, pts: m1Old() ? null : S.m1, head: m1Rec().head,   // never stats from the pre-restatement curve
       harsh: m1Rec().harsh, lev: "5× L 2× S", role: "shadow" },
     { name: "Max B", col: COL.mb, pts: mb, head: mbM ? fmtHyp(mbM.final) + (S.mb.dates && S.mb.dates[0] ? " (’" + String(S.mb.dates[0]).slice(2, 4) + ")" : "") : "—",   // record start year from the feed (V4 data since 2026-12-09: ’13)
-      harsh: sc && sc["Max B @100bp"] ? fmtHyp(sc["Max B @100bp"].metrics.final) : "—", lev: "≤1.8×", role: "shadow" },
+      harsh: sc && sc["Max B @100bp"] ? fmtHyp(sc["Max B @100bp"].metrics.final) : "—", lev: "≤5× (sized by conviction)", role: "shadow" },
   ];
   /* owner 2026-12-09: each model over its OWN full record (V4 from Oct 2013), to its latest value */
   const have = C.filter(c => c.pts && c.pts.length > 30);
@@ -2596,11 +2622,14 @@ function renderTrades(){
       if (ix >= 0){ r.className = "tap"; r.title = "Show this trade on the chart"; r.onclick = () => focusTrade(V4_TEN, ix); }
       dirCell(r, tr.direction > 0); cell(r, tr.entry_ts, +tr.entry_price); cell(r, tr.exit_ts, +tr.exit_price);
       retCell(r, +tr.ret_pct); txt(r, reasonTxt(tr.reason));
+      const mv = (tr.direction > 0 ? 1 : -1) * (+tr.exit_price / +tr.entry_price - 1);
+      if (isFinite(mv) && Math.abs(mv) > 0.002 && Math.sign(mv) !== Math.sign(+tr.ret_pct)){
+        const ec = r.cells[3]; ec.textContent += " †"; ec.title = "Result set by adds or trims at other prices — see the note below"; }
     }
     note.textContent = "V4 10B model trades — paper, newest first (the last 15 the service publishes). Tap a trade to see it on the " +
       "chart (Overview). Equity = the change " +
       "in the model's whole account over the trade, with leverage, fees, slippage and carry as in its backtest. Entry = the " +
-      "first entry price; adds and trims at other prices also count, so a trade can lose even when it exits beyond that entry. Times are UTC " +
+      "first entry price; adds and trims at other prices also count, so a trade can lose even when it exits beyond that entry (marked †). Times are UTC " +
       "1-hour bars. Real fills are in the real-account table above.";
     return;
   }
