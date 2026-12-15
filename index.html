@@ -891,6 +891,24 @@ function v4Link(){
     txt: "PAUSED by you — no new entries or adds; exits and the exchange stop keep running" + asof };
   return { tag: "LIVE", cls: "live", amb: old, sw, old, txt: "ON — the account follows this model" + asof };
 }
+/* ── Owner 2026-12-15: the card said FLAT for an hour after the first live short. The model file is
+   written for the CLOSED bar before the trader acts on the new bar's open, so after a trade at the open
+   it shows the old side until the next hourly run. The switch file (same hourly push, written after
+   the trader) already has the new side. When it is newer and disagrees, the card follows it and says
+   what is pending. Returns null when the two agree. ── */
+function v4Effective(p, sw){
+  if (!p || !sw || sw.model_pos == null || !S.v4) return null;
+  const now = Math.sign(+sw.model_pos), was = Math.sign(+p.pos || 0);
+  if (!isFinite(now) || now === was) return null;
+  const tsw = parseUTC(sw.updated_utc), tm = parseUTC(S.v4.generated_utc);
+  if (!(tsw > tm)) return null;
+  const T = Math.floor(tsw / 36e5) * 36e5, hh = new Date(T).toISOString().slice(11, 16);
+  const nxt = new Date(T + 36e5 + 6 * 6e4).toISOString().slice(11, 16);
+  const what = !now ? "closed its " + sideOf(was) + " trade" : !was ? "opened a " + sideOf(now) + " trade"
+    : "flipped " + sideOf(was) + " → " + sideOf(now);
+  return { pos: now, side: sideOf(now), when: fmtUTC(T), txt: what + " at the " + hh + " UTC bar open — " +
+    (now ? "entry price, size and stops show" : "the result shows") + " after the next hourly model update (~" + nxt + " UTC)" };
+}
 function kvRow(box, k, v, color){
   const r = document.createElement("div"); r.className = "kv";
   const kk = document.createElement("span"); kk.className = "k"; kk.textContent = k;
@@ -918,13 +936,15 @@ function renderV4(){
   }
   tag.textContent = ln.tag + (fr.ok ? "" : " · STALE");
   tag.className = "tag" + (fr.ok && ln.cls ? " " + ln.cls : !fr.ok ? " hit" : "");
-  const chip = document.createElement("span"); chip.className = "chipdir " + p.side; chip.textContent = p.side;
+  const ef = v4Effective(p, ln.sw), pos = ef ? ef.pos : p.pos, side = ef ? ef.side : p.side;
+  const chip = document.createElement("span"); chip.className = "chipdir " + side; chip.textContent = side;
   box.appendChild(chip);
   const kv = document.createElement("div"); kv.style.marginTop = "10px"; box.appendChild(kv);
   if (!fr.ok) kvRow(kv, "Model data", "⚠ " + fr.why + " — figures below may be out of date", "var(--amb)");
   kvRow(kv, "Binance link", ln.txt, ln.amb ? "var(--amb)" : "var(--grn)");
   v4HaltRow(kv);
-  if (p.pos){
+  if (ef) kvRow(kv, "Model", ef.txt, "var(--amb)");
+  else if (p.pos){
     kvRow(kv, "Regime", reasonTxt(p.regime).toUpperCase());
     kvRow(kv, "Model size", (+p.lev_now).toFixed(2) + "× equity" + (p.pyr_stage ? " · " + p.pyr_stage + " add" + (p.pyr_stage > 1 ? "s" : "") : ""));
     const ot = p.open_trade || {};
@@ -938,15 +958,14 @@ function renderV4(){
   const rp = S.rp, sw = ln.sw;
   if (!rp) kvRow(kv, "Your account (real)", "⚠ account tracker unreachable", "var(--amb)");
   else {
-    const op = rp.open, inThis = !!(op && p.pos && (op.side === "LONG" ? 1 : -1) === p.pos);
+    const op = rp.open, inThis = !!(op && pos && (op.side === "LONG" ? 1 : -1) === Math.sign(pos));
     if (op){
       const px = S.pxLive ? S.px : +rp.price, q = +op.qty || 0;
       const v = kvRow(kv, "Your account (real)", op.side + " " + q.toFixed(5) + " BTC" + (px > 0 ? " (~$" + Math.round(q * px).toLocaleString("en-US") + ")" : "") +
         (inThis ? " · in this trade" : " — NOT this model trade"), inThis ? "" : "var(--amb)");
       if (inThis && +op.first_entry_px > 0) kvRow(kv, "Your fill (real)", fmtFull(+op.first_entry_px) +
         (+op.avg_entry > 0 && Math.abs(op.avg_entry - op.first_entry_px) >= 1 ? " · avg " + fmtFull(+op.avg_entry) : ""));
-      if (inThis && sw && +sw.stop_price > 0) kvRow(kv, "Exchange stop (real)", fmtFull(+sw.stop_price));
-    } else if (p.pos){
+    } else if (pos){
       const why = !sw ? "flat" : sw.mode !== "LIVE" ? "flat — dry-run, nothing is traded"
         : sw.halt ? "flat — halted; this trade is not joined"
         : sw.paused ? "flat — paused; this trade is not joined (after Resume the account enters at the model's next NEW trade)"
@@ -956,6 +975,17 @@ function renderV4(){
       kvRow(kv, "Your account (real)", why, "var(--amb)");
     } else kvRow(kv, "Your account (real)", "flat, like the model");
     const lr = m1LoanRow(!op); if (lr) kv.appendChild(lr);
+  }
+  /* the REAL exchange stop, from the switch (owner 2026-12-15: when Binance rejected it, this row was
+     simply left out — a missing stop must be shown, never hidden) */
+  if (sw && sw.mode === "LIVE"){
+    const pxs = S.px > 0 ? S.px : rp && +rp.price > 0 ? +rp.price : 0, q = Math.abs(+sw.account_btc || 0);
+    if (pxs > 0 ? q * pxs >= 10 : q > 1e-4){
+      const at = fmtUTC(parseUTC(sw.updated_utc));
+      if (+sw.stop_price > 0) kvRow(kv, "Exchange stop (real)", fmtFull(+sw.stop_price) + (ln.old ? " (as of " + at + ")" : ""));
+      else kvRow(kv, "Exchange stop (real)", "⚠ NOT on Binance as of " + at + " — the server retries every minute and " +
+        "alerts you on Telegram; its minute check still exits on the model's stops", "var(--red)");
+    }
   }
   kvRow(kv, "Model equity (paper)", fmtHyp(+p.equity_paper) + " from $500 (2013)");
   kvRow(kv, "Model as of", p.last_bar + " UTC bar");
@@ -2611,10 +2641,16 @@ function renderTrades(){
     const p = v4Prof(V4_TEN);
     if (!p || !Array.isArray(p.recent_trades)){ note.textContent = "⚠ V4 feed unreachable."; return; }
     const txt = (r, v, cls) => { const c = r.insertCell(); c.textContent = v; if (cls) c.className = cls; return c; };
+    const ef = v4Effective(p, S.v4sw);              // a trade at this hour's open, before the model file has it
+    if (ef && ef.pos){
+      const r = t.insertRow(); dirCell(r, ef.pos > 0);
+      txt(r, ef.when + " open", "mono"); txt(r, "open", "sub"); txt(r, "—", "mono"); txt(r, "open · details at the next hourly update");
+    }
     if (p.pos){
       const r = t.insertRow(), ot = p.open_trade || {};
       dirCell(r, p.pos > 0); cell(r, ot.entry_ts, +p.entry_px);
-      txt(r, "open", "sub"); txt(r, "—", "mono"); txt(r, "open · " + reasonTxt(p.regime));
+      if (ef){ txt(r, ef.when + " open", "mono"); txt(r, "—", "mono"); txt(r, "closed · result at the next hourly update"); }
+      else { txt(r, "open", "sub"); txt(r, "—", "mono"); txt(r, "open · " + reasonTxt(p.regime)); }
     }
     const allT = v4AllTrades(V4_TEN);
     for (const tr of [...p.recent_trades].reverse().slice(0, 12)){
