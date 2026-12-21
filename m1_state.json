@@ -6,8 +6,8 @@
     "BV": 0.0,
     "BU": 4732.81
   },
-  "last_date": "2026-12-19",
-  "price": 47076.66,
+  "last_date": "2026-12-20",
+  "price": 46442.97,
   "regime": "TREND",
   "data_source": "Binance data.binance.vision + live klines top-up + CoinGecko pre-2017",
   "signal": "FLAT",
@@ -24,28 +24,28 @@
   "next_action": {
     "engine": "X",
     "levels": {
-      "sma20": 48607.48,
-      "sma50": 60900.57,
-      "boll_up": 58866.69,
-      "boll_dn": 38348.27,
-      "rsi": 60.9,
-      "macd": -4280.5,
-      "macd_signal": -4885.7
+      "sma20": 47949.0,
+      "sma50": 60294.73,
+      "boll_up": 56832.34,
+      "boll_dn": 39065.65,
+      "rsi": 50.0,
+      "macd": -4006.9,
+      "macd_signal": -4710.0
     },
     "long_trigger": null,
     "short_trigger": null,
     "regime": "TREND",
     "bias": "DOWN",
-    "pivot_sma50": 60900.57,
+    "pivot_sma50": 60294.73,
     "ref_target": 43078.71,
     "ref_type": "support / recent low",
-    "long_condition": "price reclaims SMA50 ($60,901) with MACD turning positive",
-    "short_condition": "RSI recovers above 35 (now 61) while price stays below SMA50 ($60,901)"
+    "long_condition": "price reclaims SMA50 ($60,295) with MACD turning positive",
+    "short_condition": "RSI recovers above 35 (now 50) while price stays below SMA50 ($60,295)"
   },
   "tg": {
-    "date": "2026-12-19",
-    "signal": "<b>\ud83d\udc7b M1 SHADOW \u2014 BTC Daily Signal \u2014 2026-12-19</b>\n<i>Shadow model for reference only \u2014 NOT traded on the Binance account.</i>\nClose: <b>$47,077</b>\nMarket: TREND (type: Trend) | Engine: X\nAction: <b>\u26aa FLAT \u2014 no position</b>\n<i>data: Binance data.binance.vision + live klines top-up + CoinGecko pre-2017</i>",
-    "next": "<b>\ud83c\udfaf M1 SHADOW \u2014 Next-Action Watch \u2014 2026-12-19</b>\nCurrently <b>FLAT</b> \u00b7 price $47,077 \u00b7 regime TREND\nPotential: <b>DOWN \u2b07\ufe0f</b>\nPivot: SMA50 $60,901 (long above / short below)\nTarget: $43,079 (support / recent low)\n<i>Trend rides a 7% trailing stop \u2014 no fixed take-profit.</i>\n\n\u2b06\ufe0f To go <b>LONG</b>: price reclaims SMA50 ($60,901) with MACD turning positive\n\u2b07\ufe0f To go <b>SHORT</b>: RSI recovers above 35 (now 61) while price stays below SMA50 ($60,901)\n\nLevels \u2014 SMA20 $48,607 \u00b7 SMA50 $60,901 \u00b7 Boll $38,348-$58,867 \u00b7 RSI 60.9 \u00b7 MACD -4280\n<i>Entries are regime-gated \u2014 these are levels/conditions, not guaranteed fills.</i>",
-    "report": "<b>\ud83d\udcc8 M1 SHADOW \u2014 Strategy Report \u2014 2026-12-19</b>\nPosition: <b>FLAT</b> \u00b7 TREND \u00b7 engine X\n\n<b>Returns (unleveraged / strategy 5x\u00b72x)</b>\nToday: +0.0% / +0.0%\nWeek: +0.0% / +0.0%\nMonth: -4.0% / -3.6%\nHalf-year: +15.9% / +24.2%\nYear: +52.6% / +30.2%\n\n<b>Risk-adjusted (unleveraged curve)</b>\nMonth: Sharpe -1.70 \u00b7 Calmar -5.46\nHalf-year: Sharpe 1.22 \u00b7 Calmar 3.36\nYear: Sharpe 1.57 \u00b7 Calmar 4.27\nAll-time: Sharpe 1.36 \u00b7 Calmar 1.39\n\n<b>Recent vs long-run</b>\nWin rate 90d: 25% vs all-time 48% (-23 pts)\nTrades 90d: 4\n\nShadow model account (from $500, since 2013-10-20): <b>$1,115,707</b>\n<i>History restated 2026-12-08: entries at the signal close (no look-ahead); costs 0.10% fee + 0.05% slippage per side, +0.10% on stop exits, borrow interest est. 6%/yr USDT \u00b7 2%/yr BTC. The earlier $533M/$490M figures had a 24h entry look-ahead and are withdrawn. Model figures, not account results.</i>"
+    "date": "2026-12-20",
+    "signal": "<b>\ud83d\udc7b M1 SHADOW \u2014 BTC Daily Signal \u2014 2026-12-20</b>\n<i>Shadow model for reference only \u2014 NOT traded on the Binance account.</i>\nClose: <b>$46,443</b>\nMarket: TREND (type: Trend) | Engine: X\nAction: <b>\u26aa FLAT \u2014 no position</b>\n<i>data: Binance data.binance.vision + live klines top-up + CoinGecko pre-2017</i>",
+    "next": "<b>\ud83c\udfaf M1 SHADOW \u2014 Next-Action Watch \u2014 2026-12-20</b>\nCurrently <b>FLAT</b> \u00b7 price $46,443 \u00b7 regime TREND\nPotential: <b>DOWN \u2b07\ufe0f</b>\nPivot: SMA50 $60,295 (long above / short below)\nTarget: $43,079 (support / recent low)\n<i>Trend rides a 7% trailing stop \u2014 no fixed take-profit.</i>\n\n\u2b06\ufe0f To go <b>LONG</b>: price reclaims SMA50 ($60,295) with MACD turning positive\n\u2b07\ufe0f To go <b>SHORT</b>: RSI recovers above 35 (now 50) while price stays below SMA50 ($60,295)\n\nLevels \u2014 SMA20 $47,949 \u00b7 SMA50 $60,295 \u00b7 Boll $39,066-$56,832 \u00b7 RSI 50.0 \u00b7 MACD -4007\n<i>Entries are regime-gated \u2014 these are levels/conditions, not guaranteed fills.</i>",
+    "report": "<b>\ud83d\udcc8 M1 SHADOW \u2014 Strategy Report \u2014 2026-12-20</b>\nPosition: <b>FLAT</b> \u00b7 TREND \u00b7 engine X\n\n<b>Returns (unleveraged / strategy 5x\u00b72x)</b>\nToday: +0.0% / +0.0%\nWeek: +0.0% / +0.0%\nMonth: -7.0% / -7.1%\nHalf-year: +15.9% / +24.2%\nYear: +53.0% / +30.5%\n\n<b>Risk-adjusted (unleveraged curve)</b>\nMonth: Sharpe -3.51 \u00b7 Calmar -8.19\nHalf-year: Sharpe 1.22 \u00b7 Calmar 3.36\nYear: Sharpe 1.58 \u00b7 Calmar 4.31\nAll-time: Sharpe 1.36 \u00b7 Calmar 1.39\n\n<b>Recent vs long-run</b>\nWin rate 90d: 25% vs all-time 48% (-23 pts)\nTrades 90d: 4\n\nShadow model account (from $500, since 2013-10-20): <b>$1,115,707</b>\n<i>History restated 2026-12-08: entries at the signal close (no look-ahead); costs 0.10% fee + 0.05% slippage per side, +0.10% on stop exits, borrow interest est. 6%/yr USDT \u00b7 2%/yr BTC. The earlier $533M/$490M figures had a 24h entry look-ahead and are withdrawn. Model figures, not account results.</i>"
   }
 }
