@@ -6,8 +6,8 @@
     "BV": 0.0,
     "BU": 0.0
   },
-  "last_date": "2026-12-25",
-  "price": 49907.12,
+  "last_date": "2026-12-26",
+  "price": 49345.75,
   "regime": "RANGING",
   "data_source": "Binance data.binance.vision + live klines top-up + CoinGecko pre-2017",
   "signal": "FLAT",
@@ -24,29 +24,29 @@
   "next_action": {
     "engine": "Y",
     "levels": {
-      "sma20": 46909.3,
-      "sma50": 57196.63,
-      "boll_up": 50324.42,
-      "boll_dn": 43494.18,
-      "rsi": 59.1,
-      "macd": -2344.3,
-      "macd_signal": -3532.2
+      "sma20": 47055.15,
+      "sma50": 56673.01,
+      "boll_up": 50629.31,
+      "boll_dn": 43480.99,
+      "rsi": 55.4,
+      "macd": -2034.9,
+      "macd_signal": -3232.7
     },
     "long_trigger": null,
-    "short_trigger": 49907.12,
+    "short_trigger": null,
     "regime": "RANGING",
     "bias": "DOWN",
-    "zone": "PEAK",
-    "peak": 50324.42,
-    "mid": 46909.3,
-    "bottom": 43494.18,
-    "long_condition": "price fades to the lower band ($43,494) with RSI turning up",
-    "short_condition": "price extends to the upper band ($50,324) with RSI turning down"
+    "zone": "MIDDLE",
+    "peak": 50629.31,
+    "mid": 47055.15,
+    "bottom": 43480.99,
+    "long_condition": "price fades to the lower band ($43,481) with RSI turning up",
+    "short_condition": "price extends to the upper band ($50,629) with RSI turning down"
   },
   "tg": {
-    "date": "2026-12-25",
-    "signal": "<b>\ud83d\udc7b M1 SHADOW \u2014 BTC Daily Signal \u2014 2026-12-25</b>\n<i>Shadow model for reference only \u2014 NOT traded on the Binance account.</i>\nClose: <b>$49,907</b>\nMarket: RANGING (type: Squeeze) | Engine: Y\nAction: <b>\u26aa FLAT \u2014 no position</b>\n<i>data: Binance data.binance.vision + live klines top-up + CoinGecko pre-2017</i>",
-    "next": "<b>\ud83c\udfaf M1 SHADOW \u2014 Next-Action Watch \u2014 2026-12-25</b>\nCurrently <b>FLAT</b> \u00b7 price $49,907 \u00b7 regime RANGING\nPotential: <b>DOWN \u2b07\ufe0f</b>\nRange \u2014 Peak $50,324 \u00b7 Mid $46,909 \u00b7 Bottom $43,494\nPrice now in the <b>PEAK</b> of the range\n\n\u2b06\ufe0f To go <b>LONG</b>: price fades to the lower band ($43,494) with RSI turning up\n\u2b07\ufe0f To go <b>SHORT</b>: price extends to the upper band ($50,324) with RSI turning down (est. ~$49,907)\n\nLevels \u2014 SMA20 $46,909 \u00b7 SMA50 $57,197 \u00b7 Boll $43,494-$50,324 \u00b7 RSI 59.1 \u00b7 MACD -2344\n<i>Entries are regime-gated \u2014 these are levels/conditions, not guaranteed fills.</i>",
-    "report": "<b>\ud83d\udcc8 M1 SHADOW \u2014 Strategy Report \u2014 2026-12-25</b>\nPosition: <b>FLAT</b> \u00b7 RANGING \u00b7 engine Y\n\n<b>Returns (unleveraged / strategy 5x\u00b72x)</b>\nToday: +0.0% / +0.0%\nWeek: +0.0% / +0.0%\nMonth: -7.0% / -6.7%\nHalf-year: +15.9% / +24.2%\nYear: +53.5% / +31.3%\n\n<b>Risk-adjusted (unleveraged curve)</b>\nMonth: Sharpe -3.49 \u00b7 Calmar -8.21\nHalf-year: Sharpe 1.22 \u00b7 Calmar 3.36\nYear: Sharpe 1.59 \u00b7 Calmar 4.35\nAll-time: Sharpe 1.36 \u00b7 Calmar 1.39\n\n<b>Recent vs long-run</b>\nWin rate 90d: 25% vs all-time 48% (-23 pts)\nTrades 90d: 4\n\nShadow model account (from $500, since 2013-10-20): <b>$1,115,707</b>\n<i>History restated 2026-12-08: entries at the signal close (no look-ahead); costs 0.10% fee + 0.05% slippage per side, +0.10% on stop exits, borrow interest est. 6%/yr USDT \u00b7 2%/yr BTC. The earlier $533M/$490M figures had a 24h entry look-ahead and are withdrawn. Model figures, not account results.</i>"
+    "date": "2026-12-26",
+    "signal": "<b>\ud83d\udc7b M1 SHADOW \u2014 BTC Daily Signal \u2014 2026-12-26</b>\n<i>Shadow model for reference only \u2014 NOT traded on the Binance account.</i>\nClose: <b>$49,346</b>\nMarket: RANGING (type: Chop) | Engine: Y\nAction: <b>\u26aa FLAT \u2014 no position</b>\n<i>data: Binance data.binance.vision + live klines top-up + CoinGecko pre-2017</i>",
+    "next": "<b>\ud83c\udfaf M1 SHADOW \u2014 Next-Action Watch \u2014 2026-12-26</b>\nCurrently <b>FLAT</b> \u00b7 price $49,346 \u00b7 regime RANGING\nPotential: <b>DOWN \u2b07\ufe0f</b>\nRange \u2014 Peak $50,629 \u00b7 Mid $47,055 \u00b7 Bottom $43,481\nPrice now in the <b>MIDDLE</b> of the range\n\n\u2b06\ufe0f To go <b>LONG</b>: price fades to the lower band ($43,481) with RSI turning up\n\u2b07\ufe0f To go <b>SHORT</b>: price extends to the upper band ($50,629) with RSI turning down\n\nLevels \u2014 SMA20 $47,055 \u00b7 SMA50 $56,673 \u00b7 Boll $43,481-$50,629 \u00b7 RSI 55.4 \u00b7 MACD -2035\n<i>Entries are regime-gated \u2014 these are levels/conditions, not guaranteed fills.</i>",
+    "report": "<b>\ud83d\udcc8 M1 SHADOW \u2014 Strategy Report \u2014 2026-12-26</b>\nPosition: <b>FLAT</b> \u00b7 RANGING \u00b7 engine Y\n\n<b>Returns (unleveraged / strategy 5x\u00b72x)</b>\nToday: +0.0% / +0.0%\nWeek: +0.0% / +0.0%\nMonth: -7.0% / -6.7%\nHalf-year: +15.9% / +24.2%\nYear: +53.5% / +31.3%\n\n<b>Risk-adjusted (unleveraged curve)</b>\nMonth: Sharpe -3.49 \u00b7 Calmar -8.21\nHalf-year: Sharpe 1.22 \u00b7 Calmar 3.36\nYear: Sharpe 1.59 \u00b7 Calmar 4.35\nAll-time: Sharpe 1.36 \u00b7 Calmar 1.39\n\n<b>Recent vs long-run</b>\nWin rate 90d: 25% vs all-time 48% (-23 pts)\nTrades 90d: 4\n\nShadow model account (from $500, since 2013-10-20): <b>$1,115,707</b>\n<i>History restated 2026-12-08: entries at the signal close (no look-ahead); costs 0.10% fee + 0.05% slippage per side, +0.10% on stop exits, borrow interest est. 6%/yr USDT \u00b7 2%/yr BTC. The earlier $533M/$490M figures had a 24h entry look-ahead and are withdrawn. Model figures, not account results.</i>"
   }
 }
