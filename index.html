@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="M1vM5×MaxB">
+<meta name="apple-mobile-web-app-title" content="V4 10B Live">
 <meta name="theme-color" content="#0b0e14">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -194,9 +194,22 @@
   #refreshBtn{margin-left:2px; margin-right:auto; font-size:21px; font-weight:800; line-height:1; padding:4px 10px}
   #refreshBtn.spin{animation:rspin 1s linear infinite; pointer-events:none; opacity:.6}
   @keyframes rspin{to{transform:rotate(360deg)}}
-  /* tab visibility: driven by a body class, never by per-card inline styles */
-  body.tab-trades .wrap > .sigs,
-  body.tab-trades .wrap > .card:not(#tradescard):not(#realtradescard):not(#v4statcard){display:none}
+  /* D1 6-role upgrade: Real-Money Hero Strip + 2x2 Risk Grid + 3-tab mobile layout (Live / Compare / Trades) */
+  .hero4{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px}
+  .htile{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px}
+  .htile .hk{font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); margin-bottom:3px}
+  .htile .hv{font-size:16px; font-weight:800; line-height:1.2}
+  .htile .hs{font-size:10.5px; color:var(--mut); margin-top:2px}
+  .rgrid{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:10px 0 8px}
+  .rcell{background:rgba(255,255,255,.025); border:1px solid var(--line); border-radius:10px; padding:8px 10px}
+  .rcell .rk{font-size:9.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--mut)}
+  .rcell .rv{font-size:12.5px; font-weight:700; margin-top:2px}
+  .rcell .rs{font-size:10px; color:var(--mut); margin-top:1px}
+  .freshbar{font-size:10.5px; color:var(--mut); margin:4px 0 2px; display:flex; flex-wrap:wrap; gap:6px}
+  .sec-compare{display:none}
+  body.tab-compare .sec-compare{display:block}
+  body.tab-compare .sec-live{display:none}
+  body.tab-trades .sec-live, body.tab-trades .sec-compare{display:none}
   body:not(.tab-trades) #tradescard, body:not(.tab-trades) #realtradescard, body:not(.tab-trades) #v4statcard{display:none}
 
   footer{font-size:11px; color:var(--mut); text-align:center; line-height:1.7; padding:6px 10px}
@@ -211,22 +224,30 @@
 <div class="wrap">
 
   <header>
-    <div class="brand">BTC<span class="x">·</span>MODELS<small>V4 10B LIVE MODEL · OTHERS SHADOW</small></div>
+    <div class="brand">V4 10B<span class="x">·</span>LIVE<small>ACTIVE AUTO-TRADER · REAL MONEY</small></div>
     <button id="refreshBtn" class="chip" aria-label="Refresh data" title="Refresh data">&#10227;</button>
     <div class="pricechip"><div class="p mono" id="livepx">—</div><div class="s" id="pxsub">BTC/USDT</div></div>
   </header>
 
   <div class="filters" id="tabbar" style="margin-bottom:12px">
-    <button class="chip on" data-tab="overview">Overview</button>
+    <button class="chip on" data-tab="live">Live</button>
+    <button class="chip" data-tab="compare">Compare</button>
     <button class="chip" data-tab="trades">Trades</button>
   </div>
 
-  <div class="card" id="v4card">
-    <h2>V4 Flagship 10B — live model<span class="tag" id="v4tag">…</span></h2>
+  <div class="hero4 sec-live" id="realHero">
+    <div class="htile"><div class="hk">Real Equity</div><div class="hv mono" id="hEq">—</div><div class="hs" id="hEqSub">Binance cross margin</div></div>
+    <div class="htile"><div class="hk">Net P&amp;L (Excl. Deposits)</div><div class="hv mono" id="hPnl">—</div><div class="hs" id="hPnlSub">Since 12 Aug baseline</div></div>
+    <div class="htile"><div class="hk">Margin Safety</div><div class="hv mono" id="hMl">—</div><div class="hs" id="hMlSub">Liq at ML ≤ 1.10</div></div>
+    <div class="htile"><div class="hk">Real Peak Drawdown</div><div class="hv mono" id="hDd">—</div><div class="hs" id="hDdSub">Live account dip</div></div>
+  </div>
+
+  <div class="card sec-live" id="v4card">
+    <h2>V4 10B — Active Auto-Trader (Real Money)<span class="tag" id="v4tag">…</span></h2>
     <div id="v4live"><div class="err">loading…</div></div>
   </div>
 
-  <div class="card">
+  <div class="card sec-live" id="realChartCard">
     <h2>Real account vs models</h2>
     <div class="pgrid row" id="pg2" role="group" aria-label="Period"></div>
     <div class="prange"><span class="pt" id="pr2"></span><button type="button" class="lkbtn" id="lk2"></button><span id="realDisp" style="display:flex; gap:6px"></span></div>
@@ -245,7 +266,8 @@
     <details class="more"><summary>More about this chart</summary><div id="chart2More"></div></details>
   </div>
 
-  <div class="sigs">
+  <div class="sigs sec-compare">
+    <div class="caveat" style="margin:0 2px 6px;font-weight:700;color:var(--ink)">Watch-Only Models (Not Traded — Signals Only)</div>
     <div class="sig">
       <div class="who"><b>V4 Safe</b> · 3.8× cap<span class="tag" id="v4stag">SHADOW</span></div>
       <div id="v4ssig"><div class="err">loading…</div></div>
@@ -259,10 +281,10 @@
       <div id="mbsig"><div class="err">loading…</div></div>
     </div>
   </div>
-  <div class="caveat" id="sigNote" style="margin:0 2px 12px">Shadow models: signals only, never traded — the account follows V4 10B. Trade P&amp;L = the model's own equity change since the trade opened (its adds, reductions and costs included). "On your account" applies that % to your account's current size: what the same trade would make there, not money it made.</div>
+  <div class="caveat sec-compare" id="sigNote" style="margin:0 2px 12px">Shadow models: signals only, never traded — the account follows V4 10B. Trade P&amp;L = the model's own equity change since the trade opened (its adds, reductions and costs included). "On your account" applies that % to your account's current size: what the same trade would make there, not money it made.</div>
 
-  <div class="card">
-    <h2>Backtest — what a start amount became<span class="tag">NOT REAL MONEY</span></h2>
+  <div class="card sec-compare">
+    <h2>Historical Backtest (Simulated — Not Real Money)<span class="tag">NOT REAL MONEY</span></h2>
     <div class="amt">
       <label for="amtIn">Start amount</label>
       <div class="amtbox"><span class="cur mono">$</span>
@@ -296,20 +318,20 @@
   </div>
 
 
-  <div class="card">
-    <h2>Head to head</h2>
+  <div class="card sec-compare">
+    <h2>Head to head (Harsh-Cost &amp; Matched Reality)</h2>
     <table id="h2h"></table>
     <div class="caveat" id="h2hNote"></div>
   </div>
 
-  <div class="card">
-    <h2>Year by year<span class="tag">BACKTEST</span></h2>
+  <div class="card sec-compare">
+    <h2>Year by year<span class="tag">SIMULATED</span></h2>
     <div class="tscroll"><table id="yby"></table></div>
     <div class="caveat" id="ybyNote"></div>
   </div>
 
-  <details class="card fold">
-    <summary><h2>Max B — slippage scenarios</h2></summary>
+  <details class="card fold sec-compare">
+    <summary><h2>Max B — slippage scenarios (watch-only)</h2></summary>
     <table id="scen"></table>
     <div class="caveat" id="scenNote"></div>
   </details>
@@ -647,8 +669,7 @@ function pnlRows(kv, r, eq0, est){
   if (!isFinite(r)){ kvRow(kv, "Trade P&L", "—"); return; }
   const col = r > 0 ? "var(--grn)" : r < 0 ? "var(--red)" : "", a = acctUsd();
   kvRow(kv, "Trade P&L", (est ? "≈ " : "") + sgnPct(r) + " of equity" + (est ? " (before costs)" : ""), col);
-  kvRow(kv, "· on the backtest", eq0 > 0 ? sgnHyp(eq0 * r) + " on " + fmtHyp(eq0) : "—", eq0 > 0 ? col : "");
-  kvRow(kv, "· on your account", a ? sgnHyp(a * r) + " on " + fmtHyp(a) : "— (account size unavailable)", a ? col : "");
+  kvRow(kv, "· paper backtest", eq0 > 0 ? sgnHyp(eq0 * r) + " on " + fmtHyp(eq0) : "—", eq0 > 0 ? col : "");
 }
 function shadowCard(boxId, tagId, c){
   const box = $id(boxId), tag = $id(tagId);
@@ -899,13 +920,15 @@ function v4Link(){
 function v4Effective(p, sw){
   if (!p || !sw || sw.model_pos == null || !S.v4) return null;
   const now = Math.sign(+sw.model_pos), was = Math.sign(+p.pos || 0);
-  if (!isFinite(now) || now === was) return null;
+  const stopMoved = now !== 0 && now === was && +sw.stop_price > 0 && p.stops && +p.stops.hard > 0
+    && Math.abs(+sw.stop_price - +p.stops.hard) / +p.stops.hard > 0.005;
+  if (!isFinite(now) || (now === was && !stopMoved)) return null;
   const tsw = parseUTC(sw.updated_utc), tm = parseUTC(S.v4.generated_utc);
   if (!(tsw > tm)) return null;
   const T = Math.floor(tsw / 36e5) * 36e5, hh = new Date(T).toISOString().slice(11, 16);
   const nxt = new Date(T + 36e5 + 6 * 6e4).toISOString().slice(11, 16);
   const what = !now ? "closed its " + sideOf(was) + " trade" : !was ? "opened a " + sideOf(now) + " trade"
-    : "flipped " + sideOf(was) + " → " + sideOf(now);
+    : now === was ? "re-entered " + sideOf(now) + " on the same bar" : "flipped " + sideOf(was) + " → " + sideOf(now);
   return { pos: now, side: sideOf(now), when: fmtUTC(T), txt: what + " at the " + hh + " UTC bar open — " +
     (now ? "entry price, size and stops show" : "the result shows") + " after the next hourly model update (~" + nxt + " UTC)" };
 }
@@ -924,7 +947,41 @@ function v4LastTrade(p){
   return sideOf(t.direction) + " " + fmtFull(t.entry_price) + " → " + fmtFull(t.exit_price) + " · " +
     (t.ret_pct >= 0 ? "+" : "−") + Math.abs(t.ret_pct * 100).toFixed(1) + "% · " + reasonTxt(t.reason) + " · " + dayLabel(String(t.exit_ts).slice(0, 10));
 }
+function renderRealHero(){
+  const rp = S.rp, sw = S.v4sw;
+  const eqEl = $id("hEq"), eqSub = $id("hEqSub"), pEl = $id("hPnl"), pSub = $id("hPnlSub");
+  const mlEl = $id("hMl"), mlSub = $id("hMlSub"), ddEl = $id("hDd"), ddSub = $id("hDdSub");
+  if (!eqEl) return;
+  if (!rp){ eqEl.textContent = "—"; pEl.textContent = "—"; mlEl.textContent = "—"; ddEl.textContent = "—"; return; }
+  const eq = +rp.equity_usdt;
+  eqEl.textContent = isFinite(eq) ? "$" + eq.toFixed(2) : "—";
+  eqSub.textContent = rp.open ? ("In " + rp.open.side + " · " + (+rp.open.qty || 0).toFixed(5) + " BTC") : "100% USDT (Flat)";
+  const pnl = +rp.pnl_since_baseline_usd, twr = +rp.twr_since_baseline;
+  if (isFinite(pnl)){
+    pEl.textContent = (pnl >= 0 ? "+$" : "−$") + Math.abs(pnl).toFixed(2);
+    pEl.style.color = pnl >= 0 ? "var(--grn)" : "var(--red)";
+    pSub.textContent = isFinite(twr) ? ((twr >= 1 ? "+" : "−") + Math.abs((twr - 1) * 100).toFixed(1) + "% TWR since 12 Aug") : "Since 12 Aug baseline";
+  }
+  const ml = rp.margin_level != null ? +rp.margin_level : null;
+  if (ml == null || ml >= 99){
+    mlEl.textContent = "SAFE"; mlEl.style.color = "var(--grn)"; mlSub.textContent = "No margin debt (ML 999)";
+  } else {
+    const liqDist = Math.max(0, (ml - 1.10) / ml * 100);
+    mlEl.textContent = "ML " + ml.toFixed(2);
+    mlEl.style.color = ml < 1.18 ? "var(--red)" : ml < 1.25 ? "var(--amb)" : "var(--grn)";
+    mlSub.textContent = "≈" + liqDist.toFixed(1) + "% buffer to 1.10 liq";
+  }
+  const hist = Array.isArray(rp.equity_history) ? rp.equity_history : [];
+  let pk = 0, curDd = 0;
+  for (const pt of hist){ const v = +pt.eq; if (v > pk) pk = v; }
+  if (eq > pk) pk = eq;
+  if (pk > 0 && isFinite(eq)) curDd = (eq / pk - 1) * 100;
+  ddEl.textContent = (curDd < -0.05 ? "−" + Math.abs(curDd).toFixed(1) + "%" : "0.0%");
+  ddEl.style.color = curDd <= -15 ? "var(--red)" : curDd <= -5 ? "var(--amb)" : "var(--grn)";
+  ddSub.textContent = pk > 0 ? ("Peak $" + pk.toFixed(2)) : "Live account dip";
+}
 function renderV4(){
+  renderRealHero();
   const box = $id("v4live"), tag = $id("v4tag");
   box.textContent = "";
   const p = v4Prof(V4_TEN), fr = v4Fresh(), ln = v4Link();
@@ -982,13 +1039,20 @@ function renderV4(){
     const pxs = S.px > 0 ? S.px : rp && +rp.price > 0 ? +rp.price : 0, q = Math.abs(+sw.account_btc || 0);
     if (pxs > 0 ? q * pxs >= 10 : q > 1e-4){
       const at = fmtUTC(parseUTC(sw.updated_utc));
-      if (+sw.stop_price > 0) kvRow(kv, "Exchange stop (real)", fmtFull(+sw.stop_price) + (ln.old ? " (as of " + at + ")" : ""));
-      else kvRow(kv, "Exchange stop (real)", "⚠ NOT on Binance as of " + at + " — the server retries every minute and " +
+      if (+sw.stop_price > 0){
+        const sd = pxs > 0 ? ((+sw.stop_price / pxs - 1) * 100) : null;
+        const sdTxt = sd != null ? " (" + (sd > 0 ? "+" : "−") + Math.abs(sd).toFixed(1) + "% from live BTC)" : "";
+        kvRow(kv, "Exchange stop (real)", fmtFull(+sw.stop_price) + sdTxt + (ln.old ? " · as of " + at : ""), "var(--grn)");
+      } else kvRow(kv, "Exchange stop (real)", "⚠ NOT on Binance as of " + at + " — the server retries every minute and " +
         "alerts you on Telegram; its minute check still exits on the model's stops", "var(--red)");
     }
   }
-  kvRow(kv, "Model equity (paper)", fmtHyp(+p.equity_paper) + " from $500 (2013)");
-  kvRow(kv, "Model as of", p.last_bar + " UTC bar");
+  const fb = document.createElement("div"); fb.className = "freshbar mono";
+  const mAge = S.v4 ? Math.round(hAgo(parseUTC(S.v4.generated_utc)) * 60) : null;
+  const sAge = sw ? Math.round(hAgo(parseUTC(sw.updated_utc)) * 60) : null;
+  const aAge = rp ? Math.round((Date.now() - parseRpTs(rp.generated)) / 60000) : null;
+  fb.textContent = "Feed ages: Model " + (mAge != null ? mAge + "m" : "?") + " · Switch " + (sAge != null ? sAge + "m" : "?") + " · Acct " + (aAge != null ? aAge + "m" : "?") + " · Bar " + p.last_bar + " UTC";
+  box.appendChild(fb);
   /* the switch: Telegram deep links to the live bot; the server obeys only the owner's chat */
   const btns = document.createElement("div"); btns.className = "v4btns";
   for (const [arg, lab, cls] of [["pause", "⏸ Pause link", "pause"], ["resume", "▶ Resume link", "resume"]]){
@@ -1016,6 +1080,11 @@ function renderV4(){
     "judged this profile likely overfitted and riskier than V4 Safe (≈12.7% from liquidation at full size, vs 19%) — " +
     "expect far less than any backtest.";
   fold.appendChild(c);
+  const g = document.createElement("div"); g.className = "caveat";
+  g.textContent = "Quick glossary: Margin Level (ML) = Binance safety ratio (999 = no debt; liquidation at ≤1.10). " +
+    "TWR = return excluding your deposits/withdrawals. V4 market-caution filter = pauses brand-new entries during violent sideways chop (>15% 14d range with <35% net trend). " +
+    "Watch-only models and full backtests live under the Compare tab.";
+  fold.appendChild(g);
 }
 /* NEXT ENTRY (server v4_next.json, hourly, read-only): the model opens trades only at a 4-hour check
    (00/04/08/12/16/20 UTC). "If checked now" = the real engine run on a copy of the model with the
@@ -1052,7 +1121,16 @@ function v4NextRows(kv, box){
   const on = (n.routes || []).filter(r => r.on).map(r => r.name);
   if (!tg.LONG && !pv.entry) kvRow(kv, "Long side", "none near — " + v4LongGap(n));
   if (!tg.SHORT && !pv.entry && !on.length) kvRow(kv, "Short side", "no price level alone would trigger a short now");
-  for (const b of n.blockers || []) kvRow(kv, "Blocked", b, "var(--amb)");
+  const pr = n.prediction || null;
+  if (pr && pr.likely_dir && pr.likely_name){
+    const sz = pr.sizing || {};
+    const estS = sz.est_lev ? (" · est. ~" + (+sz.est_lev).toFixed(2) + "× · 4h stop ~" + sz.stop_pct + "%") : "";
+    kvRow(kv, "Likely next setup", pr.likely_dir + " (" + pr.likely_name + ")" + estS, "var(--blu)");
+  }
+  for (const b of n.blockers || []){
+    const cleanB = String(b).replace("M1 'toxic' filter", "V4 market-caution filter (chop guard)");
+    kvRow(kv, "Entry paused by", cleanB, "var(--amb)");
+  }
   const fold = document.createElement("details"); fold.className = "more";
   const fs = document.createElement("summary"); fs.textContent = "What would open the next trade — all 6 entry routes"; fold.appendChild(fs);
   const wrap = document.createElement("div"); wrap.className = "routes";
@@ -1090,9 +1168,12 @@ function v4HaltRow(kv){
   const lines = h.next_lines ? " · trade " + h.next_k + ": review < ×" + h.next_lines.review_mult.toFixed(2) + ", pause < ×" + h.next_lines.pause_mult.toFixed(2) : "";
   if (h.status === "WAITING") kvRow(kv, "Halt rule", "armed · 0 live trades closed yet · checked at every close (Telegram)" + lines);
   else if (h.status === "WINDOW_DONE") kvRow(kv, "Halt rule", "window finished (30 live trades)");
-  else kvRow(kv, "Halt rule", "live trade " + h.live_trades + "/30: " + (h.status === "PAUSE" ? "PAUSE RECOMMENDED" : h.status) +
-    " · ×" + (+h.mult).toFixed(3) + " · drawdown " + (+h.dd_pct).toFixed(1) + "%" + lines,
-    h.status === "PAUSE" ? "var(--red)" : h.status === "REVIEW" ? "var(--amb)" : "var(--grn)");
+  else {
+    const pctNet = ((+h.mult - 1) * 100);
+    const lblH = h.status === "OK" ? "Healthy" : h.status === "PAUSE" ? "PAUSE RECOMMENDED" : h.status;
+    kvRow(kv, "Live health check", lblH + " (" + (pctNet >= 0 ? "+" : "−") + Math.abs(pctNet).toFixed(1) + "% across " + h.live_trades + "/30 trades · max dip " + (+h.dd_pct).toFixed(1) + "%)",
+      h.status === "PAUSE" ? "var(--red)" : h.status === "REVIEW" ? "var(--amb)" : "var(--grn)");
+  }
 }
 /* the model's two stops (engine compute_active_stops): the HARD stop exits the moment price touches
    it (the exchange stop on the live account); the 4-HOUR stop is checked only at each 4-hour open
@@ -1985,7 +2066,7 @@ function renderFocusBar(){
 function setChart1Win(a, b){
   CH1.P = { preset: null, from: iso(a), to: b >= Date.now() - DAY ? null : iso(b) };
   CH1.pin = null; CH1.hov = null; CH1.linkNote = null; $id("dp1").hidden = true;
-  if (curTab !== "overview" && goTab) goTab("overview");
+  if (curTab !== "overview" && goTab) goTab("live");
   draw(); linkPeriod(CH1);
   const c = $id("chart").closest(".card"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -2796,10 +2877,11 @@ function renderRealTrades(){
     const c0 = r.insertCell();
     const d = document.createElement("span"); d.className = "dirsm " + (tr.side === "LONG" ? "L" : "S");
     d.textContent = tr.side || "—"; c0.appendChild(d);
-    if (!tr._open && parseRpTs(tr.opened) < REAL_START_TS){      // traded before the M1 takeover
-      const era = document.createElement("div"); era.className = "sub"; era.textContent = "Max B";
-      c0.appendChild(era);
-    }
+    const opMs = parseRpTs(tr.opened);
+    const V4_START_TS = Date.UTC(2026, 11, 9, 16, 0, 0);
+    const eraLbl = opMs < REAL_START_TS ? "Max B" : opMs < V4_START_TS ? "M1" : "V4 10B";
+    const era = document.createElement("div"); era.className = "sub"; era.textContent = eraLbl;
+    c0.appendChild(era);
     const c1 = r.insertCell(); c1.className = "mono";
     const o1 = document.createElement("div"); o1.textContent = dt(tr.opened);
     const o2 = document.createElement("div"); o2.className = "sub";
@@ -2854,8 +2936,7 @@ function renderRealTrades(){
     ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][lsT.getUTCMonth()] + " " + lsT.getUTCFullYear() : null;
   let n = (since
       ? "Every closed trade on the real Binance account since the tracker began on " + since + " (times UTC). " +
-        "Rows marked Max B were opened before the M1 takeover on 20 Sep 2026; later rows are the account under M1, " +
-        "including any orders placed by hand (e.g. the 21 Oct buys). "
+        "Each row is tagged with its live engine: Max B (< 20 Sep 2026), M1 (20 Sep – 8 Dec 2026, incl. 21 Oct manual buys), and V4 10B (from 9 Dec 2026). "
       : "⚠ The account tracker has not published its full ledger yet — trades older than 60 days may be missing. ") +
     (residues.length ? (() => { const rz = residues.reduce((s, x) => s + (+x.realized_usd || 0), 0),
         fz = residues.reduce((s, x) => s + (+x.fees_usdt || 0), 0);
@@ -2865,8 +2946,7 @@ function renderRealTrades(){
     "$ = real fills; % = vs the account equity when the trade opened. Entry = the ACTUAL first fill " +
     "that opened the trade (matches your Binance order history); the small 'avg' line is the running " +
     "cost basis incl. hourly top-ups (what Binance's position screen shows), shown when it differs. " +
-    "Exit = the final closing fill. Both can differ from the model's paper entry (the daily close " +
-    "where the signal fired). Qty = the largest position size held during the trade. Fees = the " +
+    "Exit = the final closing fill. Both can differ slightly from the model's paper entry (4-hour bar open for V4 10B; daily close for earlier M1 trades). Qty = the largest position size held during the trade. Fees = the " +
     "platform trading fees Binance charged. Gross = P&L before costs; Net = after fees and interest.";
   if (intActual){
     n += " Interest = actual margin borrow interest over the trade (Binance interest history; " +
@@ -2884,17 +2964,19 @@ function renderRealTrades(){
 /* ── tabs: Overview / Trades — pure CSS class on <body>, so re-running loadAll() can
    never poison card visibility (the old capture-and-restore blanked the page when the
    refresh button was pressed from the Trades tab) and the current tab survives refresh ── */
-let curTab = "overview", goTab = null;
+let curTab = "live", goTab = null;
 function initTabs(){
   const bar = document.getElementById("tabbar");
   const apply = tb => {
     const was = curTab;
     curTab = tb;
+    document.body.classList.toggle("tab-compare", tb === "compare");
     document.body.classList.toggle("tab-trades", tb === "trades");
     for (const b of bar.querySelectorAll(".chip"))
       b.className = "chip" + (b.dataset.tab === tb ? " on" : "");
-    /* the charts size themselves to real pixels and were hidden: redraw on return */
-    if (was !== tb && tb === "overview") for (const fn of [draw, drawReal]){ try { fn(); } catch (e) { console.error(e); } }
+    /* redraw charts whenever a tab containing them becomes visible */
+    if (was !== tb && tb === "live"){ try { drawReal(); } catch (e) { console.error(e); } }
+    if (was !== tb && tb === "compare"){ try { draw(); } catch (e) { console.error(e); } }
   };
   for (const b of bar.querySelectorAll(".chip")) b.onclick = () => apply(b.dataset.tab);
   goTab = apply;
