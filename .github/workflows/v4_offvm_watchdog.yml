@@ -15,8 +15,8 @@ jobs:
           python-version: "3.11"
       - name: Verify btc-bot public freshness & halt status
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.WATCHDOG_TG_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.WATCHDOG_TG_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           V4_MAX_AGE_MIN: "95"
           V4_MAX_PNL_MIN: "110"
-        run: python check_v4_freshness.py
+        run: python scripts/check_v4_freshness.py
